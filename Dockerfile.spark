@@ -1,0 +1,11 @@
+FROM apache/spark:3.5.6
+
+USER root
+
+# PySpark ML (numpy) dan pandas untuk kompatibilitas DataFrame API.
+# Versi dipin agar cocok dengan Python 3.8 pada image dasar.
+RUN python3 -m pip install --no-cache-dir \
+        numpy==1.24.4 \
+        pandas==2.0.3
+
+WORKDIR /opt/spark

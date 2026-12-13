@@ -1,0 +1,121 @@
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    hostname: namenode
+    restart: unless-stopped
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    environment:
+      - CLUSTER_NAME=oulad
+      - HADOOP_HEAPSIZE=256
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+      - HDFS_CONF_dfs_replication=1
+      - HDFS_CONF_dfs_permissions_enabled=false
+      - HDFS_CONF_dfs_namenode_datanode_registration_ip___hostname___check=false
+    volumes:
+      - namenode:/hadoop/dfs/name
+      - ./data/raw:/data/raw:ro
+    networks:
+      - oulad-net
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    hostname: datanode
+    restart: unless-stopped
+    ports:
+      - "9864:9864"
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870
+      - HADOOP_HEAPSIZE=256
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+      - HDFS_CONF_dfs_replication=1
+      - HDFS_CONF_dfs_permissions_enabled=false
+    volumes:
+      - datanode:/hadoop/dfs/data
+      - ./data/raw:/data/raw:ro
+    depends_on:
+      - namenode
+    networks:
+      - oulad-net
+
+  spark-master:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: oulad-spark:3.5.6
+    container_name: spark-master
+    hostname: spark-master
+    user: root
+    restart: unless-stopped
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+      - SPARK_MASTER_HOST=spark-master
+      - SPARK_MASTER_PORT=7077
+      - SPARK_MASTER_WEBUI_PORT=8080
+      - SPARK_DAEMON_MEMORY=256m
+      - HADOOP_CONF_DIR=/opt/hadoop/conf
+      - SPARK_LOCAL_IP=spark-master
+      - PYSPARK_PYTHON=python3
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./src:/app/src
+      - ./config/hadoop:/opt/hadoop/conf:ro
+      - ./outputs:/app/outputs
+      - ./data/raw:/data/raw:ro
+    depends_on:
+      - namenode
+    networks:
+      - oulad-net
+
+  spark-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: oulad-spark:3.5.6
+    container_name: spark-worker
+    hostname: spark-worker
+    user: root
+    restart: unless-stopped
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_CORES=2
+      - SPARK_WORKER_MEMORY=1536m
+      - SPARK_WORKER_WEBUI_PORT=8081
+      - SPARK_DAEMON_MEMORY=256m
+      - HADOOP_CONF_DIR=/opt/hadoop/conf
+      - SPARK_LOCAL_IP=spark-worker
+      - PYSPARK_PYTHON=python3
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --webui-port
+      - "8081"
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./src:/app/src
+      - ./config/hadoop:/opt/hadoop/conf:ro
+      - ./outputs:/app/outputs
+      - ./data/raw:/data/raw:ro
+    depends_on:
+      - spark-master
+    networks:
+      - oulad-net
+
+volumes:
+  namenode:
+  datanode:
+
+networks:
+  oulad-net:
+    driver: bridge

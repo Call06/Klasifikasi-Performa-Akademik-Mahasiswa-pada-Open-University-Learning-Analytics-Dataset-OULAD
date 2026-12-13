@@ -1,0 +1,31 @@
+# Data mentah (unduh ulang dari UCI)
+data/raw/*.csv
+!data/raw/.gitkeep
+
+# Output
+outputs/analysis/*.csv
+outputs/visualizations/*.png
+outputs/logs/*.log
+outputs/screenshots/*.png
+
+# Model & cache
+models/
+*.parquet
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+/HelpingFile/
