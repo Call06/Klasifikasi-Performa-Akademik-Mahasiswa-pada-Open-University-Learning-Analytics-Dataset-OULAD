@@ -2,7 +2,7 @@
 
 ## Deskripsi Proyek
 
-Proyek ini merupakan implementasi **Big Data Analytics** dan **Machine Learning** terdistribusi untuk menganalisis pola interaksi belajar serta memprediksi performa akademik mahasiswa pada **Open University Learning Analytics Dataset (OULAD)**. Seluruh alur kerja—mulai dari penyimpanan data mentah, pembersihan dan penggabungan multi-tabel, agregasi jutaan baris log aktivitas *Virtual Learning Environment* (VLE), hingga pelatihan dan evaluasi model **Random Forest**—dijalankan di atas klaster **Hadoop HDFS** dan **Apache Spark (Spark SQL & Spark MLlib)** yang dikemas menggunakan **Docker Compose**.
+Proyek ini merupakan implementasi **Big Data Analytics** dan **Machine Learning** terdistribusi untuk menganalisis pola interaksi belajar serta memprediksi performa akademik mahasiswa pada **Open University Learning Analytics Dataset (OULAD)**. Seluruh alur kerja mulai dari penyimpanan data mentah, pembersihan dan penggabungan multi-tabel, agregasi jutaan baris log aktivitas *Virtual Learning Environment* (VLE), hingga pelatihan dan evaluasi model **Random Forest** dijalankan di atas klaster **Hadoop HDFS** dan **Apache Spark (Spark SQL & Spark MLlib)** yang dikemas menggunakan **Docker Compose**.
 
 ---
 
@@ -134,7 +134,7 @@ docker exec -it spark-master spark-submit --master spark://spark-master:7077 --d
 ### Step 5 — Skenario Eksperimen Fitur, Temporal Cutoff & Skalabilitas (`05`)
 Menjalankan tiga pengujian terstruktur:
 1. **Ablation Study Fitur:** Membandingkan model **Demografis Saja (S1)** vs **Demografis + Asesmen (S2)** vs **Lengkap + 10,65 Juta Log VLE (S3)**.
-2. **Temporal Cutoff:** Membandingkan performa model S3 pada batas waktu **Hari ke-60** (tanpa `exam_score`), **Hari ke-120**, dan **Full-Course**.
+2. **Temporal Cutoff:** Membandingkan performa model S3 pada batas waktu **Hari ke 60** (tanpa `exam_score`), **Hari ke 120**, dan **Full Course**.
 3. **Uji Skalabilitas:** Mengukur waktu pemrosesan (detik) dari pembacaan HDFS hingga pelatihan model pada **25%**, **50%**, dan **100%** data.
 
 ```bash
@@ -142,7 +142,7 @@ docker exec -it spark-master spark-submit --master spark://spark-master:7077 --d
 ```
 
 ### Step 6 — Penanganan Class Imbalance & Hyperparameter Tuning (`06`)
-Membandingkan model tanpa bobot vs dengan **`weightCol`** (untuk mengangkat deteksi kelas minoritas `Distinction` 9,3%), lalu mencari kombinasi parameter terbaik (`numTrees`, `maxDepth`, `impurity`) menggunakan **`TrainValidationSplit`** (rasio 80:20 pada data latih) berdasarkan metrik **F1-Score**.
+Membandingkan model tanpa bobot vs dengan **`weightCol`** (untuk mengangkat deteksi kelas minoritas `Distinction` 9,3%), lalu mencari kombinasi parameter terbaik (`numTrees`, `maxDepth`, `impurity`) menggunakan **`TrainValidationSplit`** (rasio 80:20 pada data latih) berdasarkan metrik **F1 Score**.
 
 ```bash
 docker exec -it spark-master spark-submit --master spark://spark-master:7077 --driver-memory 2g --executor-memory 2g /app/src/06_hyperparameter_tuning.py
