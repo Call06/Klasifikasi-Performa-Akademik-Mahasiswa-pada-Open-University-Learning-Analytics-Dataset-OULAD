@@ -1,0 +1,111 @@
+26/12/13 16:55:08 INFO SparkContext: Running Spark version 3.5.6
+26/12/13 16:55:08 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/13 16:55:08 INFO SparkContext: Java version 11.0.27
+26/12/13 16:55:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/13 16:55:09 INFO ResourceUtils: ==============================================================
+26/12/13 16:55:09 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 16:55:09 INFO ResourceUtils: ==============================================================
+26/12/13 16:55:09 INFO SparkContext: Submitted application: 07_prediction_analysis
+26/12/13 16:55:09 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memoryOverhead -> name: memoryOverhead, amount: 512, script: , vendor: , cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 16:55:09 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/12/13 16:55:09 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 16:55:09 INFO SecurityManager: Changing view acls to: root
+26/12/13 16:55:09 INFO SecurityManager: Changing modify acls to: root
+26/12/13 16:55:09 INFO SecurityManager: Changing view acls groups to: 
+26/12/13 16:55:09 INFO SecurityManager: Changing modify acls groups to: 
+26/12/13 16:55:09 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/13 16:55:09 INFO Utils: Successfully started service 'sparkDriver' on port 33229.
+26/12/13 16:55:09 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 16:55:09 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 16:55:09 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 16:55:09 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 16:55:09 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 16:55:09 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-dd41848e-ad88-40d0-b560-71ecf4cf1af4
+26/12/13 16:55:10 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/13 16:55:10 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 16:55:10 INFO JettyUtils: Start Jetty spark-master:4040 for SparkUI
+26/12/13 16:55:10 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 16:55:10 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/13 16:55:10 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 53 ms (0 ms spent in bootstraps)
+26/12/13 16:55:11 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261213165511-0017
+26/12/13 16:55:11 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34195.
+26/12/13 16:55:11 INFO NettyBlockTransferService: Server created on spark-master:34195
+26/12/13 16:55:11 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261213165511-0017/0 on worker-20261213144558-172.18.0.5-41383 (172.18.0.5:41383) with 2 core(s)
+26/12/13 16:55:11 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 16:55:11 INFO StandaloneSchedulerBackend: Granted executor ID app-20261213165511-0017/0 on hostPort 172.18.0.5:41383 with 2 core(s), 1024.0 MiB RAM
+26/12/13 16:55:11 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark-master, 34195, None)
+26/12/13 16:55:11 INFO BlockManagerMasterEndpoint: Registering block manager spark-master:34195 with 434.4 MiB RAM, BlockManagerId(driver, spark-master, 34195, None)
+26/12/13 16:55:11 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark-master, 34195, None)
+26/12/13 16:55:11 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark-master, 34195, None)
+26/12/13 16:55:11 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/13 16:55:11 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261213165511-0017/0 is now RUNNING
+26/12/13 16:56:00 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Data uji: 6,526 baris
+26/12/13 16:56:07 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:13 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:17 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:20 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:23 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:28 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:39 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:44 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:50 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:56:54 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+==============================================================================
+METRIK DATA UJI
+accuracy                : 0.7366
+weighted_precision      : 0.7285
+weighted_recall         : 0.7366
+weighted_f1             : 0.7289
+macro_precision         : 0.6920
+macro_recall            : 0.6994
+macro_f1                : 0.6913
+n                       : 6526.0000
+n_test                  : 6526.0000
+Per kelas:
+  Distinction  precision=0.5922 recall=0.6782 f1=0.6323 support=606
+  Fail         precision=0.6047 recall=0.4418 f1=0.5106 support=1444
+  Pass         precision=0.8033 recall=0.8503 f1=0.8261 support=2411
+  Withdrawn    precision=0.7676 recall=0.8271 f1=0.7963 support=2065
+Error per modul:
+26/12/13 16:57:00 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:57:08 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
++-----------+----+------------+---------+
+|code_module|n   |accuracy_pct|error_pct|
++-----------+----+------------+---------+
+|AAA        |137 |83.94       |16.06    |
+|BBB        |1569|73.87       |26.13    |
+|CCC        |858 |76.34       |23.66    |
+|DDD        |1259|73.39       |26.61    |
+|EEE        |576 |69.97       |30.03    |
+|FFF        |1584|75.63       |24.37    |
+|GGG        |543 |65.01       |34.99    |
++-----------+----+------------+---------+
+
+Top 15 fitur penting:
++---------------------+--------------------+
+|feature              |importance          |
++---------------------+--------------------+
+|recency_days         |0.09201572637774037 |
+|weighted_score       |0.07684249231762973 |
+|assessment_completion|0.07059553655903235 |
+|avg_assessment_score |0.0692705211562242  |
+|activity_span        |0.061421869629054174|
+|last_activity_day    |0.06043248600175487 |
+|assessments_submitted|0.0400356816633521  |
+|avg_tma_score        |0.038751061478045315|
+|region               |0.027374246034585784|
+|active_days          |0.02623449485549778 |
+|min_score            |0.024338161453289323|
+|imd_band             |0.022388443167210455|
+|max_score            |0.018725480589415717|
+|score_stddev         |0.017979567129531936|
+|total_clicks         |0.01744265439132295 |
++---------------------+--------------------+
+only showing top 15 rows
+
+26/12/13 16:57:18 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:57:24 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:57:27 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB
+26/12/13 16:57:31 WARN DAGScheduler: Broadcasting large task binary with size 41.9 MiB
+26/12/13 16:57:34 WARN DAGScheduler: Broadcasting large task binary with size 41.7 MiB

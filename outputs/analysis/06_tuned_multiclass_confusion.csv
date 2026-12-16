@@ -1,0 +1,16 @@
+count,label,label_name,prediction,prediction_name
+411,0,Distinction,0,Distinction
+1,0,Distinction,1,Fail
+193,0,Distinction,2,Pass
+1,0,Distinction,3,Withdrawn
+3,1,Fail,0,Distinction
+638,1,Fail,1,Fail
+287,1,Fail,2,Pass
+516,1,Fail,3,Withdrawn
+276,2,Pass,0,Distinction
+85,2,Pass,1,Fail
+2050,2,Pass,2,Pass
+4,3,Withdrawn,0,Distinction
+331,3,Withdrawn,1,Fail
+22,3,Withdrawn,2,Pass
+1708,3,Withdrawn,3,Withdrawn

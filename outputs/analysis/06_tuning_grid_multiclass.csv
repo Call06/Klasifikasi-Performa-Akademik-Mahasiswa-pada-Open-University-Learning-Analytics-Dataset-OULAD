@@ -1,0 +1,13 @@
+f1_validation,impurity,maxDepth,numTrees
+0.7394,gini,15,100
+0.7341,entropy,15,100
+0.7316,gini,15,50
+0.7289,entropy,15,50
+0.7251,gini,10,50
+0.7245,gini,10,100
+0.7236,entropy,10,50
+0.7236,entropy,10,100
+0.6987,gini,5,100
+0.6983,gini,5,50
+0.6915,entropy,5,50
+0.6906,entropy,5,100

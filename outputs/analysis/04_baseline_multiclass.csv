@@ -1,0 +1,14 @@
+metric,value
+accuracy,0.7393502911431198
+weighted_precision,0.724975963546478
+weighted_recall,0.7393502911431198
+weighted_f1,0.7160473664593612
+macro_precision,0.7120265499446716
+macro_recall,0.6522159140096244
+macro_f1,0.6621193349083201
+n,6526.0
+n_train,26067.0
+n_test,6526.0
+num_trees,100.0
+max_depth,10.0
+weighted_model,0.0

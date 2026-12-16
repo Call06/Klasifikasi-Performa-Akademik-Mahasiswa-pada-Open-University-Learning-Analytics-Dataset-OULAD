@@ -1,0 +1,208 @@
+26/12/13 15:41:38 INFO SparkContext: Running Spark version 3.5.6
+26/12/13 15:41:38 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/13 15:41:38 INFO SparkContext: Java version 11.0.27
+26/12/13 15:41:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/13 15:41:39 INFO ResourceUtils: ==============================================================
+26/12/13 15:41:39 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 15:41:39 INFO ResourceUtils: ==============================================================
+26/12/13 15:41:39 INFO SparkContext: Submitted application: 05_experiment_scenarios
+26/12/13 15:41:39 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memoryOverhead -> name: memoryOverhead, amount: 512, script: , vendor: , cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 15:41:39 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/12/13 15:41:39 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 15:41:39 INFO SecurityManager: Changing view acls to: root
+26/12/13 15:41:39 INFO SecurityManager: Changing modify acls to: root
+26/12/13 15:41:39 INFO SecurityManager: Changing view acls groups to: 
+26/12/13 15:41:39 INFO SecurityManager: Changing modify acls groups to: 
+26/12/13 15:41:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/13 15:41:39 INFO Utils: Successfully started service 'sparkDriver' on port 34295.
+26/12/13 15:41:40 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 15:41:40 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 15:41:40 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 15:41:40 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 15:41:40 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 15:41:40 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-96e92bf3-618b-424b-a7fa-560dfcc22df4
+26/12/13 15:41:40 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/13 15:41:40 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 15:41:40 INFO JettyUtils: Start Jetty spark-master:4040 for SparkUI
+26/12/13 15:41:40 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 15:41:40 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/13 15:41:40 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 42 ms (0 ms spent in bootstraps)
+26/12/13 15:41:41 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261213154141-0012
+26/12/13 15:41:41 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261213154141-0012/0 on worker-20261213144558-172.18.0.5-41383 (172.18.0.5:41383) with 2 core(s)
+26/12/13 15:41:41 INFO StandaloneSchedulerBackend: Granted executor ID app-20261213154141-0012/0 on hostPort 172.18.0.5:41383 with 2 core(s), 1024.0 MiB RAM
+26/12/13 15:41:41 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35457.
+26/12/13 15:41:41 INFO NettyBlockTransferService: Server created on spark-master:35457
+26/12/13 15:41:41 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 15:41:41 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark-master, 35457, None)
+26/12/13 15:41:41 INFO BlockManagerMasterEndpoint: Registering block manager spark-master:35457 with 434.4 MiB RAM, BlockManagerId(driver, spark-master, 35457, None)
+26/12/13 15:41:41 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark-master, 35457, None)
+26/12/13 15:41:41 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark-master, 35457, None)
+26/12/13 15:41:41 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261213154141-0012/0 is now RUNNING
+26/12/13 15:41:41 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/13 15:41:52 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/13 15:42:51 WARN DAGScheduler: Broadcasting large task binary with size 1189.7 KiB
+26/12/13 15:42:53 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/13 15:42:56 WARN DAGScheduler: Broadcasting large task binary with size 3.8 MiB
+26/12/13 15:43:00 WARN DAGScheduler: Broadcasting large task binary with size 6.7 MiB
+26/12/13 15:43:04 WARN DAGScheduler: Broadcasting large task binary with size 1396.0 KiB
+26/12/13 15:43:06 WARN DAGScheduler: Broadcasting large task binary with size 11.2 MiB
+26/12/13 15:43:10 WARN DAGScheduler: Broadcasting large task binary with size 2.0 MiB
+26/12/13 15:43:14 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:16 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:17 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:19 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:21 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:23 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:23 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/13 15:43:25 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+Ablation S1_Demografis: accuracy=0.6273 f1=0.6271
+26/12/13 15:43:35 WARN DAGScheduler: Broadcasting large task binary with size 1105.3 KiB
+26/12/13 15:43:38 WARN DAGScheduler: Broadcasting large task binary with size 1900.5 KiB
+26/12/13 15:43:39 WARN DAGScheduler: Broadcasting large task binary with size 3.2 MiB
+26/12/13 15:43:43 WARN DAGScheduler: Broadcasting large task binary with size 5.0 MiB
+26/12/13 15:43:46 WARN DAGScheduler: Broadcasting large task binary with size 7.6 MiB
+26/12/13 15:43:49 WARN DAGScheduler: Broadcasting large task binary with size 1070.1 KiB
+26/12/13 15:43:52 WARN DAGScheduler: Broadcasting large task binary with size 5.5 MiB
+26/12/13 15:43:53 WARN DAGScheduler: Broadcasting large task binary with size 5.5 MiB
+26/12/13 15:43:54 WARN DAGScheduler: Broadcasting large task binary with size 5.5 MiB
+26/12/13 15:43:55 WARN DAGScheduler: Broadcasting large task binary with size 5.5 MiB
+26/12/13 15:43:56 WARN DAGScheduler: Broadcasting large task binary with size 5.5 MiB
+26/12/13 15:43:57 WARN DAGScheduler: Broadcasting large task binary with size 5.4 MiB
+26/12/13 15:43:57 WARN DAGScheduler: Broadcasting large task binary with size 5.4 MiB
+26/12/13 15:43:57 WARN DAGScheduler: Broadcasting large task binary with size 5.4 MiB
+Ablation S2_Demografis_Asesmen: accuracy=0.9231 f1=0.9232
+26/12/13 15:44:07 WARN DAGScheduler: Broadcasting large task binary with size 1224.0 KiB
+26/12/13 15:44:08 WARN DAGScheduler: Broadcasting large task binary with size 1988.7 KiB
+26/12/13 15:44:10 WARN DAGScheduler: Broadcasting large task binary with size 3.1 MiB
+26/12/13 15:44:13 WARN DAGScheduler: Broadcasting large task binary with size 4.7 MiB
+26/12/13 15:44:16 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:44:20 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:44:21 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:44:22 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:44:23 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:44:25 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:44:26 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+26/12/13 15:44:27 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+26/12/13 15:44:27 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+Ablation S3_Lengkap_VLE: accuracy=0.9389 f1=0.9389
+==============================================================================
+ABLATION STUDY
++--------+--------+---------------+------------+------+---------------------+-----------+------------------+---------------+
+|accuracy|macro_f1|macro_precision|macro_recall|n     |scenario             |weighted_f1|weighted_precision|weighted_recall|
++--------+--------+---------------+------------+------+---------------------+-----------+------------------+---------------+
+|0.6273  |0.6247  |0.6249         |0.6246      |6526.0|S1_Demografis        |0.6271     |0.6269            |0.6273         |
+|0.9231  |0.9229  |0.9226         |0.9248      |6526.0|S2_Demografis_Asesmen|0.9232     |0.9248            |0.9231         |
+|0.9389  |0.9388  |0.9391         |0.9416      |6526.0|S3_Lengkap_VLE       |0.9389     |0.9421            |0.9389         |
++--------+--------+---------------+------------+------+---------------------+-----------+------------------+---------------+
+
+26/12/13 15:44:43 WARN DAGScheduler: Broadcasting large task binary with size 1244.6 KiB
+26/12/13 15:44:46 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/13 15:44:48 WARN DAGScheduler: Broadcasting large task binary with size 3.6 MiB
+26/12/13 15:44:53 WARN DAGScheduler: Broadcasting large task binary with size 6.0 MiB
+26/12/13 15:44:55 WARN DAGScheduler: Broadcasting large task binary with size 1170.3 KiB
+26/12/13 15:44:57 WARN DAGScheduler: Broadcasting large task binary with size 9.5 MiB
+26/12/13 15:45:00 WARN DAGScheduler: Broadcasting large task binary with size 1568.5 KiB
+26/12/13 15:45:04 WARN DAGScheduler: Broadcasting large task binary with size 7.1 MiB
+26/12/13 15:45:05 WARN DAGScheduler: Broadcasting large task binary with size 7.1 MiB
+26/12/13 15:45:07 WARN DAGScheduler: Broadcasting large task binary with size 7.1 MiB
+26/12/13 15:45:09 WARN DAGScheduler: Broadcasting large task binary with size 7.1 MiB
+26/12/13 15:45:11 WARN DAGScheduler: Broadcasting large task binary with size 7.1 MiB
+26/12/13 15:45:13 WARN DAGScheduler: Broadcasting large task binary with size 7.0 MiB
+26/12/13 15:45:13 WARN DAGScheduler: Broadcasting large task binary with size 7.0 MiB
+26/12/13 15:45:14 WARN DAGScheduler: Broadcasting large task binary with size 7.0 MiB
+Cutoff Hari_60: accuracy=0.8080 f1=0.8079
+26/12/13 15:45:33 WARN DAGScheduler: Broadcasting large task binary with size 1233.7 KiB
+26/12/13 15:45:37 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/13 15:45:41 WARN DAGScheduler: Broadcasting large task binary with size 3.6 MiB
+26/12/13 15:45:45 WARN DAGScheduler: Broadcasting large task binary with size 5.8 MiB
+26/12/13 15:45:48 WARN DAGScheduler: Broadcasting large task binary with size 1072.9 KiB
+26/12/13 15:45:50 WARN DAGScheduler: Broadcasting large task binary with size 8.9 MiB
+26/12/13 15:45:54 WARN DAGScheduler: Broadcasting large task binary with size 1376.9 KiB
+26/12/13 15:46:00 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:46:02 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:46:04 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:46:05 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:46:07 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:46:09 WARN DAGScheduler: Broadcasting large task binary with size 6.5 MiB
+26/12/13 15:46:09 WARN DAGScheduler: Broadcasting large task binary with size 6.5 MiB
+26/12/13 15:46:10 WARN DAGScheduler: Broadcasting large task binary with size 6.5 MiB
+Cutoff Hari_120: accuracy=0.8639 f1=0.8640
+26/12/13 15:46:19 WARN DAGScheduler: Broadcasting large task binary with size 1226.0 KiB
+26/12/13 15:46:21 WARN DAGScheduler: Broadcasting large task binary with size 1990.7 KiB
+26/12/13 15:46:23 WARN DAGScheduler: Broadcasting large task binary with size 3.1 MiB
+26/12/13 15:46:26 WARN DAGScheduler: Broadcasting large task binary with size 4.7 MiB
+26/12/13 15:46:37 WARN DAGScheduler: Broadcasting large task binary with size 6.6 MiB
+26/12/13 15:46:43 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:46:46 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:46:48 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:46:50 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:46:51 WARN DAGScheduler: Broadcasting large task binary with size 4.9 MiB
+26/12/13 15:46:52 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+26/12/13 15:46:52 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+26/12/13 15:46:53 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+Cutoff Full_Course: accuracy=0.9389 f1=0.9389
+==============================================================================
+TEMPORAL CUTOFF
++--------+--------+---------------+------------+------+-----------+-----------+------------------+---------------+
+|accuracy|macro_f1|macro_precision|macro_recall|n     |scenario   |weighted_f1|weighted_precision|weighted_recall|
++--------+--------+---------------+------------+------+-----------+-----------+------------------+---------------+
+|0.9389  |0.9388  |0.9391         |0.9416      |6526.0|Full_Course|0.9389     |0.9421            |0.9389         |
+|0.8639  |0.8639  |0.8666         |0.8678      |6526.0|Hari_120   |0.864      |0.8707            |0.8639         |
+|0.808   |0.808   |0.8136         |0.813       |6526.0|Hari_60    |0.8079     |0.8185            |0.808          |
++--------+--------+---------------+------------+------+-----------+-----------+------------------+---------------+
+
+26/12/13 15:47:35 WARN DAGScheduler: Broadcasting large task binary with size 1148.1 KiB
+26/12/13 15:47:36 WARN DAGScheduler: Broadcasting large task binary with size 1688.9 KiB
+26/12/13 15:47:38 WARN DAGScheduler: Broadcasting large task binary with size 2.3 MiB
+26/12/13 15:47:40 WARN DAGScheduler: Broadcasting large task binary with size 3.1 MiB
+26/12/13 15:47:43 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:47:46 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/13 15:47:47 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/13 15:47:48 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/13 15:47:49 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/13 15:47:50 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/13 15:47:51 WARN DAGScheduler: Broadcasting large task binary with size 2.8 MiB
+26/12/13 15:47:51 WARN DAGScheduler: Broadcasting large task binary with size 2.8 MiB
+26/12/13 15:47:52 WARN DAGScheduler: Broadcasting large task binary with size 2.8 MiB
+Skala 25%: logs=2,693,460 enroll=8,202 ETL=27.58s train=29.23s
+26/12/13 15:48:08 WARN CacheManager: Asked to cache already cached data.
+26/12/13 15:48:48 WARN DAGScheduler: Broadcasting large task binary with size 1196.3 KiB
+26/12/13 15:48:50 WARN DAGScheduler: Broadcasting large task binary with size 1864.0 KiB
+26/12/13 15:48:52 WARN DAGScheduler: Broadcasting large task binary with size 2.7 MiB
+26/12/13 15:48:54 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:48:57 WARN DAGScheduler: Broadcasting large task binary with size 5.2 MiB
+26/12/13 15:49:02 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:49:03 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:49:04 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:49:05 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:49:06 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/13 15:49:07 WARN DAGScheduler: Broadcasting large task binary with size 3.8 MiB
+26/12/13 15:49:07 WARN DAGScheduler: Broadcasting large task binary with size 3.8 MiB
+26/12/13 15:49:08 WARN DAGScheduler: Broadcasting large task binary with size 3.8 MiB
+Skala 50%: logs=5,362,769 enroll=16,351 ETL=30.78s train=31.32s
+26/12/13 15:49:22 WARN CacheManager: Asked to cache already cached data.
+26/12/13 15:50:12 WARN DAGScheduler: Broadcasting large task binary with size 1148.3 KiB
+26/12/13 15:50:17 WARN DAGScheduler: Broadcasting large task binary with size 1598.2 KiB
+26/12/13 15:50:29 WARN DAGScheduler: Broadcasting large task binary with size 2.3 MiB
+26/12/13 15:50:36 WARN DAGScheduler: Broadcasting large task binary with size 3.5 MiB
+26/12/13 15:50:41 WARN DAGScheduler: Broadcasting large task binary with size 5.1 MiB
+26/12/13 15:50:47 WARN DAGScheduler: Broadcasting large task binary with size 7.0 MiB
+26/12/13 15:50:56 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/13 15:50:57 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/13 15:50:59 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/13 15:51:01 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/13 15:51:03 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/13 15:51:05 WARN DAGScheduler: Broadcasting large task binary with size 5.2 MiB
+26/12/13 15:51:06 WARN DAGScheduler: Broadcasting large task binary with size 5.2 MiB
+26/12/13 15:51:06 WARN DAGScheduler: Broadcasting large task binary with size 5.2 MiB
+Skala 100%: logs=10,655,280 enroll=32,593 ETL=37.34s train=69.33s
+==============================================================================
+SKALABILITAS
++--------+-----------+-----------+--------+-------------+-------------+--------+-----------+
+|accuracy|enrollments|etl_seconds|fraction|total_seconds|train_seconds|vle_rows|weighted_f1|
++--------+-----------+-----------+--------+-------------+-------------+--------+-----------+
+|0.9398  |8202       |27.58      |0.25    |56.81        |29.23        |2693460 |0.9399     |
+|0.9412  |16351      |30.78      |0.5     |62.1         |31.32        |5362769 |0.9413     |
+|0.9379  |32593      |37.34      |1.0     |106.67       |69.33        |10655280|0.938      |
++--------+-----------+-----------+--------+-------------+-------------+--------+-----------+
+

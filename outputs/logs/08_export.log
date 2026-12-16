@@ -1,0 +1,90 @@
+26/12/13 17:12:18 INFO SparkContext: Running Spark version 3.5.6
+26/12/13 17:12:18 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/13 17:12:18 INFO SparkContext: Java version 11.0.27
+26/12/13 17:12:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/13 17:12:18 INFO ResourceUtils: ==============================================================
+26/12/13 17:12:18 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 17:12:18 INFO ResourceUtils: ==============================================================
+26/12/13 17:12:18 INFO SparkContext: Submitted application: 08_export_visualization_data
+26/12/13 17:12:18 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memoryOverhead -> name: memoryOverhead, amount: 512, script: , vendor: , cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 17:12:18 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/12/13 17:12:18 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 17:12:18 INFO SecurityManager: Changing view acls to: root
+26/12/13 17:12:18 INFO SecurityManager: Changing modify acls to: root
+26/12/13 17:12:18 INFO SecurityManager: Changing view acls groups to: 
+26/12/13 17:12:18 INFO SecurityManager: Changing modify acls groups to: 
+26/12/13 17:12:18 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/13 17:12:18 INFO Utils: Successfully started service 'sparkDriver' on port 34165.
+26/12/13 17:12:18 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 17:12:19 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 17:12:19 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 17:12:19 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 17:12:19 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 17:12:19 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-cd4f4b09-65c9-440f-963e-644aa33fb68e
+26/12/13 17:12:19 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/13 17:12:19 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 17:12:19 INFO JettyUtils: Start Jetty spark-master:4040 for SparkUI
+26/12/13 17:12:19 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 17:12:19 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/13 17:12:20 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 71 ms (0 ms spent in bootstraps)
+26/12/13 17:12:20 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261213171220-0019
+26/12/13 17:12:20 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46439.
+26/12/13 17:12:20 INFO NettyBlockTransferService: Server created on spark-master:46439
+26/12/13 17:12:20 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 17:12:20 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261213171220-0019/0 on worker-20261213144558-172.18.0.5-41383 (172.18.0.5:41383) with 2 core(s)
+26/12/13 17:12:20 INFO StandaloneSchedulerBackend: Granted executor ID app-20261213171220-0019/0 on hostPort 172.18.0.5:41383 with 2 core(s), 1024.0 MiB RAM
+26/12/13 17:12:20 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark-master, 46439, None)
+26/12/13 17:12:20 INFO BlockManagerMasterEndpoint: Registering block manager spark-master:46439 with 434.4 MiB RAM, BlockManagerId(driver, spark-master, 46439, None)
+26/12/13 17:12:20 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark-master, 46439, None)
+26/12/13 17:12:20 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark-master, 46439, None)
+26/12/13 17:12:20 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/13 17:12:20 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261213171220-0019/0 is now RUNNING
+Exported 01_duplicates: 7 baris
+Exported 01_missing_values: 43 baris
+Exported 01_table_summary: 7 baris
+Exported 02_assessment_module: 14 baris
+Exported 02_assessment_type: 3 baris
+Exported 02_imd_band: 11 baris
+Exported 02_prev_attempts: 7 baris
+Exported 02_registration_bucket: 5 baris
+Exported 02_registration_result: 4 baris
+Exported 02_result_by_module: 28 baris
+Exported 02_result_overall: 4 baris
+Exported 02_vle_activity: 20 baris
+Exported 03_feature_dictionary: 50 baris
+Exported 03_feature_missing: 13 baris
+Exported 04_baseline_binary: 13 baris
+Exported 04_baseline_binary_confusion: 4 baris
+Exported 04_baseline_binary_importance: 50 baris
+Exported 04_baseline_binary_per_class: 2 baris
+Exported 04_baseline_multiclass: 13 baris
+Exported 04_baseline_multiclass_confusion: 14 baris
+Exported 04_baseline_multiclass_importance: 50 baris
+Exported 04_baseline_multiclass_per_class: 4 baris
+Exported 05_ablation: 3 baris
+Exported 05_ablation_importance_S3: 50 baris
+Exported 05_cutoff: 3 baris
+Exported 05_scalability: 3 baris
+Exported 06_compare_binary: 2 baris
+Exported 06_compare_binary_unweighted_confusion: 4 baris
+Exported 06_compare_binary_unweighted_per_class: 2 baris
+Exported 06_compare_binary_weighted_confusion: 4 baris
+Exported 06_compare_binary_weighted_per_class: 2 baris
+Exported 06_compare_multiclass: 2 baris
+Exported 06_compare_multiclass_unweighted_confusion: 14 baris
+Exported 06_compare_multiclass_unweighted_per_class: 4 baris
+Exported 06_compare_multiclass_weighted_confusion: 14 baris
+Exported 06_compare_multiclass_weighted_per_class: 4 baris
+Exported 06_tuned_multiclass: 13 baris
+Exported 06_tuned_multiclass_best_params: 1 baris
+Exported 06_tuned_multiclass_confusion: 15 baris
+Exported 06_tuned_multiclass_importance: 50 baris
+Exported 06_tuned_multiclass_per_class: 4 baris
+Exported 06_tuning_grid_multiclass: 12 baris
+Exported 07_analysis_confusion: 15 baris
+Exported 07_analysis_importance: 50 baris
+Exported 07_analysis_metrics: 9 baris
+Exported 07_analysis_module_error: 7 baris
+Exported 07_analysis_per_class: 4 baris
+Exported 07_analysis_sample: 200 baris
+Manifest: 48 tabel -> /app/outputs/analysis

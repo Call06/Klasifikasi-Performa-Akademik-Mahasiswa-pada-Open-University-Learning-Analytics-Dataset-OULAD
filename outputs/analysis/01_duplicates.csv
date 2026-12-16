@@ -1,0 +1,8 @@
+duplicate_rows_all_columns,duplicate_rows_key,key_columns,rows,table
+0,0,"code_module, code_presentation",22,courses
+0,0,id_assessment,206,assessments
+0,0,id_site,6364,vle
+0,0,"code_module, code_presentation, id_student",32593,studentInfo
+0,0,"code_module, code_presentation, id_student",32593,studentRegistration
+0,0,"id_assessment, id_student",173912,studentAssessment
+787170,2195960,"code_module, code_presentation, id_student, id_site, date",10655280,studentVle

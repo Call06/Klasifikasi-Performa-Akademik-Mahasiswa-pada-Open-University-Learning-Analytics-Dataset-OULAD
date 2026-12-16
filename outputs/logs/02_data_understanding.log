@@ -1,0 +1,195 @@
+26/12/13 14:56:55 INFO SparkContext: Running Spark version 3.5.6
+26/12/13 14:56:55 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/13 14:56:55 INFO SparkContext: Java version 11.0.27
+26/12/13 14:56:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/13 14:56:55 INFO ResourceUtils: ==============================================================
+26/12/13 14:56:55 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 14:56:55 INFO ResourceUtils: ==============================================================
+26/12/13 14:56:55 INFO SparkContext: Submitted application: 02_data_understanding
+26/12/13 14:56:55 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memoryOverhead -> name: memoryOverhead, amount: 256, script: , vendor: , cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 14:56:55 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/12/13 14:56:55 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 14:56:55 INFO SecurityManager: Changing view acls to: root
+26/12/13 14:56:55 INFO SecurityManager: Changing modify acls to: root
+26/12/13 14:56:55 INFO SecurityManager: Changing view acls groups to: 
+26/12/13 14:56:55 INFO SecurityManager: Changing modify acls groups to: 
+26/12/13 14:56:55 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/13 14:56:55 INFO Utils: Successfully started service 'sparkDriver' on port 45567.
+26/12/13 14:56:56 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 14:56:56 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 14:56:56 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 14:56:56 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 14:56:56 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 14:56:56 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-c5ba7931-f447-48ab-930e-f76a3c134d5b
+26/12/13 14:56:56 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/13 14:56:56 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 14:56:56 INFO JettyUtils: Start Jetty spark-master:4040 for SparkUI
+26/12/13 14:56:56 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 14:56:56 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/13 14:56:56 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 27 ms (0 ms spent in bootstraps)
+26/12/13 14:56:56 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261213145656-0002
+26/12/13 14:56:56 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261213145656-0002/0 on worker-20261213144558-172.18.0.5-41383 (172.18.0.5:41383) with 2 core(s)
+26/12/13 14:56:56 INFO StandaloneSchedulerBackend: Granted executor ID app-20261213145656-0002/0 on hostPort 172.18.0.5:41383 with 2 core(s), 1024.0 MiB RAM
+26/12/13 14:56:56 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34927.
+26/12/13 14:56:56 INFO NettyBlockTransferService: Server created on spark-master:34927
+26/12/13 14:56:56 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 14:56:56 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark-master, 34927, None)
+26/12/13 14:56:56 INFO BlockManagerMasterEndpoint: Registering block manager spark-master:34927 with 434.4 MiB RAM, BlockManagerId(driver, spark-master, 34927, None)
+26/12/13 14:56:57 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark-master, 34927, None)
+26/12/13 14:56:57 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark-master, 34927, None)
+26/12/13 14:56:57 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261213145656-0002/0 is now RUNNING
+26/12/13 14:56:57 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+==============================================================================
+ANALISIS 1 - Distribusi final_result keseluruhan
++------------+-----+-----+
+|final_result|count|pct  |
++------------+-----+-----+
+|Pass        |12361|37.93|
+|Withdrawn   |10156|31.16|
+|Fail        |7052 |21.64|
+|Distinction |3024 |9.28 |
++------------+-----+-----+
+
+Distribusi final_result per modul
++-----------+------------+-----+-----+
+|code_module|final_result|count|pct  |
++-----------+------------+-----+-----+
+|AAA        |Distinction |44   |5.88 |
+|AAA        |Fail        |91   |12.17|
+|AAA        |Pass        |487  |65.11|
+|AAA        |Withdrawn   |126  |16.84|
+|BBB        |Distinction |677  |8.56 |
+|BBB        |Fail        |1767 |22.34|
+|BBB        |Pass        |3077 |38.91|
+|BBB        |Withdrawn   |2388 |30.19|
+|CCC        |Distinction |498  |11.23|
+|CCC        |Fail        |781  |17.61|
+|CCC        |Pass        |1180 |26.61|
+|CCC        |Withdrawn   |1975 |44.54|
+|DDD        |Distinction |383  |6.11 |
+|DDD        |Fail        |1412 |22.51|
+|DDD        |Pass        |2227 |35.51|
+|DDD        |Withdrawn   |2250 |35.87|
+|EEE        |Distinction |356  |12.13|
+|EEE        |Fail        |562  |19.15|
+|EEE        |Pass        |1294 |44.1 |
+|EEE        |Withdrawn   |722  |24.61|
+|FFF        |Distinction |670  |8.63 |
+|FFF        |Fail        |1711 |22.04|
+|FFF        |Pass        |2978 |38.37|
+|FFF        |Withdrawn   |2403 |30.96|
+|GGG        |Distinction |396  |15.63|
+|GGG        |Fail        |728  |28.73|
+|GGG        |Pass        |1118 |44.12|
+|GGG        |Withdrawn   |292  |11.52|
++-----------+------------+-----+-----+
+
+==============================================================================
+ANALISIS 2 - Aktivitas VLE per activity_type
++--------------+------------+--------+------------+-----+------------------+----------------------+
+|activity_type |total_clicks|students|student_days|sites|clicks_per_student|clicks_per_student_day|
++--------------+------------+--------+------------+-----+------------------+----------------------+
+|oucontent     |11206803    |24281   |818133      |979  |461.55            |13.7                  |
+|forumng       |7973390     |23512   |804434      |175  |339.12            |9.91                  |
+|quiz          |6981240     |18291   |209155      |127  |381.68            |33.38                 |
+|homepage      |6949064     |26037   |1668745     |22   |266.89            |4.16                  |
+|subpage       |3411582     |25343   |788725      |1038 |134.62            |4.33                  |
+|resource      |1110132     |24896   |395194      |2634 |44.59             |2.81                  |
+|ouwiki        |894512      |10402   |89304       |49   |85.99             |10.02                 |
+|url           |566702      |21488   |312196      |876  |26.37             |1.82                  |
+|oucollaborate |108974      |10288   |47233       |77   |10.59             |2.31                  |
+|glossary      |87962       |5978    |17255       |21   |14.71             |5.1                   |
+|questionnaire |64764       |4476    |15106       |61   |14.47             |4.29                  |
+|externalquiz  |64292       |4685    |41598       |26   |13.72             |1.55                  |
+|page          |63631       |8327    |37452       |102  |7.64              |1.7                   |
+|dataplus      |47468       |2697    |6818        |28   |17.6              |6.96                  |
+|ouelluminate  |39028       |2501    |11384       |19   |15.6              |3.43                  |
+|dualpane      |20716       |3687    |9255        |20   |5.62              |2.24                  |
+|htmlactivity  |9239        |1918    |6016        |4    |4.82              |1.54                  |
+|folder        |5420        |1934    |4678        |2    |2.8               |1.16                  |
+|sharedsubpage |171         |127     |148         |3    |1.35              |1.16                  |
+|repeatactivity|9           |3       |3           |5    |3.0               |3.0                   |
++--------------+------------+--------+------------+-----+------------------+----------------------+
+
+==============================================================================
+ANALISIS 3 - Tingkat keberhasilan berdasarkan percobaan sebelumnya
++--------------------+--------+----------------+
+|num_of_prev_attempts|students|success_rate_pct|
++--------------------+--------+----------------+
+|0                   |28421   |49.28           |
+|1                   |3299    |34.56           |
+|2                   |675     |28.44           |
+|3                   |142     |22.54           |
+|4                   |39      |33.33           |
+|5                   |13      |15.38           |
+|6                   |4       |25.0            |
++--------------------+--------+----------------+
+
+Tingkat keberhasilan berdasarkan IMD band
++--------+--------+----------------+
+|imd_band|students|success_rate_pct|
++--------+--------+----------------+
+|NULL    |1111    |65.71           |
+|0-10%   |3311    |35.16           |
+|10-20   |3516    |38.62           |
+|20-30%  |3654    |40.75           |
+|30-40%  |3539    |46.91           |
+|40-50%  |3256    |46.59           |
+|50-60%  |3124    |48.78           |
+|60-70%  |2905    |51.91           |
+|70-80%  |2879    |51.51           |
+|80-90%  |2762    |54.06           |
+|90-100% |2536    |57.53           |
++--------+--------+----------------+
+
+==============================================================================
+ANALISIS 4 - Asesmen per tipe
++---------------+-----------+---------+-------------+-------------+
+|assessment_type|submissions|avg_score|pass_rate_pct|late_rate_pct|
++---------------+-----------+---------+-------------+-------------+
+|TMA            |98426      |72.56    |94.46        |16.58        |
+|CMA            |70527      |81.03    |97.54        |46.78        |
+|Exam           |4959       |65.57    |88.57        |0.33         |
++---------------+-----------+---------+-------------+-------------+
+
+Asesmen per modul dan tipe
++-----------+---------------+-----------+---------+
+|code_module|assessment_type|submissions|avg_score|
++-----------+---------------+-----------+---------+
+|AAA        |TMA            |3149       |69.03    |
+|BBB        |CMA            |15958      |88.05    |
+|BBB        |TMA            |27074      |70.01    |
+|CCC        |CMA            |9766       |73.14    |
+|CCC        |Exam           |1915       |68.91    |
+|CCC        |TMA            |7259       |74.57    |
+|DDD        |CMA            |5252       |71.51    |
+|DDD        |Exam           |3044       |63.47    |
+|DDD        |TMA            |22568      |70.66    |
+|EEE        |TMA            |7893       |81.18    |
+|FFF        |CMA            |29992      |79.83    |
+|FFF        |TMA            |24823      |75.14    |
+|GGG        |CMA            |9559       |86.35    |
+|GGG        |TMA            |5660       |68.47    |
++-----------+---------------+-----------+---------+
+
+==============================================================================
+ANALISIS 5 - Waktu registrasi vs hasil
++-------------------+--------+----------------+
+|registration_bucket|students|success_rate_pct|
++-------------------+--------+----------------+
+|0-30 hari          |8788    |49.14           |
+|31-90 hari         |13792   |48.88           |
+|> 90 hari          |9734    |43.22           |
+|setelah mulai      |234     |50.43           |
+|tidak diketahui    |45      |2.22            |
++-------------------+--------+----------------+
+
++------------+---------------------+------------------------+
+|final_result|avg_days_before_start|median_days_before_start|
++------------+---------------------+------------------------+
+|Distinction |65.6                 |52                      |
+|Fail        |62.8                 |50                      |
+|Pass        |66.7                 |53                      |
+|Withdrawn   |78.4                 |67                      |
++------------+---------------------+------------------------+
+
