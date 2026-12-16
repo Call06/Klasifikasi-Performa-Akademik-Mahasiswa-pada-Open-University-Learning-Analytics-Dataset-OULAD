@@ -79,11 +79,6 @@ OULAD-Academic-Performance/
 ├── data/
 │   └── raw/                            # 7 file CSV mentah OULAD
 │
-├── docs/
-│   ├── artikel.md                      # Draf artikel ilmiah (Bahasa Indonesia)
-│   ├── presentasi.md                   # Kerangka slide dan skenario demo
-│   └── kontribusi.md                   # Tabel kontribusi anggota
-│
 ├── outputs/
 │   ├── analysis/                       # Ringkasan hasil evaluasi (CSV)
 │   ├── logs/                           # Log eksekusi setiap spark-submit
