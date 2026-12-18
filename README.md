@@ -74,6 +74,8 @@ BigData/
 │   ├── core-site.xml
 │   └── hdfs-site.xml
 │
+├── data/raw/                                       # 7 CSV mentah OULAD
+│
 ├── outputs/
 │   ├── early/                                      # CSV/JSON hasil E01-E11
 │   │   ├── predictions.json
