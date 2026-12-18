@@ -45,7 +45,7 @@ def cutoff_plot() -> None:
     df = read("05_cutoff_comparison.csv")
     if df is None:
         return
-    df = df[df["cutoff_day"].isin([30, 60, 120])]
+    df = df[df["cutoff_day"].isin(["30", "60", "120"])]
     fig, ax = plt.subplots(figsize=(7, 4))
     x = df["cutoff_day"].astype(int)
     ax.plot(x, df["accuracy"], marker="o", label="Accuracy")
