@@ -1,4 +1,0 @@
-accuracy,macro_f1,macro_precision,macro_recall,n,scenario,weighted_f1,weighted_precision,weighted_recall
-0.6273,0.6247,0.6249,0.6246,6526.0,S1_Demografis,0.6271,0.6269,0.6273
-0.9231,0.9229,0.9226,0.9248,6526.0,S2_Demografis_Asesmen,0.9232,0.9248,0.9231
-0.9389,0.9388,0.9391,0.9416,6526.0,S3_Lengkap_VLE,0.9389,0.9421,0.9389

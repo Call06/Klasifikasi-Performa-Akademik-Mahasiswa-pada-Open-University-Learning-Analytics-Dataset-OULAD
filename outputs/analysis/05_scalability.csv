@@ -1,4 +1,0 @@
-accuracy,enrollments,etl_seconds,fraction,total_seconds,train_seconds,vle_rows,weighted_f1
-0.9398,8202,27.58,0.25,56.81,29.23,2693460,0.9399
-0.9412,16351,30.78,0.5,62.1,31.32,5362769,0.9413
-0.9379,32593,37.34,1.0,106.67,69.33,10655280,0.938

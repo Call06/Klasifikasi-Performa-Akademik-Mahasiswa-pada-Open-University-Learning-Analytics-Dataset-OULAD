@@ -1,28 +1,94 @@
-# Data mentah (unduh ulang dari UCI)
-# (data/raw CSVs tracked per request; large files via Git LFS)
+# ==================================================
+# DATASET (OULAD)
+# ==================================================
+# Data mentah di-track per permintaan (CSV di version control; besar via Git LFS jika perlu)
+# Hanya data hasil proses yang di-generate ulang
+data/processed/*
 
-# Output
-outputs/visualizations/*.png
-outputs/screenshots/*.png
+# Keep folder structure
+!data/raw/.gitkeep
+!data/processed/.gitkeep
 
-# Model & cache
+# ==================================================
+# OUTPUT / EXPERIMENT RESULTS
+# ==================================================
+# Semua hasil eksperimen di-generate ulang oleh pipeline, tidak di-push
+outputs/early/*
+outputs/logs/*
+outputs/visualizations/*
+
+# Keep folder structure
+!outputs/early/.gitkeep
+!outputs/logs/.gitkeep
+!outputs/visualizations/.gitkeep
+
+# ==================================================
+# MODEL & CACHE
+# ==================================================
 models/
 *.parquet
 spark-warehouse/
 metastore_db/
 derby.log
+*.log
+logs/
 
-# Python
+# ==================================================
+# PYTHON
+# ==================================================
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
 .venv/
 venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
 .ipynb_checkpoints/
 
-# OS / editor
-.DS_Store
-Thumbs.db
+# ==================================================
+# ENVIRONMENT & SECRETS
+# ==================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# ==================================================
+# DOCKER
+# ==================================================
+*.pid
+
+# ==================================================
+# IDE & EDITORS
+# ==================================================
 .vscode/
 .idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
 
+# ==================================================
+# TEMPORARY FILES
+# ==================================================
+*.tmp
+*.temp
+*.bak
+*.old
+
+# ==================================================
+# REFERENSI EKSTERNAL (bukan bagian proyek asli)
+# ==================================================
+/READMEhaikal.md
 /HelpingFile/
+
+# Skrip pembuatan artikel (tidak di-push ke GitHub)
+src/early_12_article_assets.py
+src/early_13_article_draft.py

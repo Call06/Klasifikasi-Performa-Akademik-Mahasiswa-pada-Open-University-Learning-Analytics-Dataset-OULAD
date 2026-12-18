@@ -1,3 +1,0 @@
-accuracy,macro_f1,macro_precision,macro_recall,model,weighted_f1,weighted_precision,weighted_recall
-0.7394,0.6621,0.712,0.6522,unweighted,0.716,0.725,0.7394
-0.7156,0.6849,0.6734,0.7198,weighted,0.7175,0.7298,0.7156

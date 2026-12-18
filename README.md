@@ -1,621 +1,756 @@
-# Analisis dan Prediksi Performa Akademik Mahasiswa pada Open University Learning Analytics Dataset (OULAD) Menggunakan Random Forest dan Apache Spark MLlib
-
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Apache Spark](https://img.shields.io/badge/Apache-Spark-orange?logo=apachespark)
-![Apache Hadoop](https://img.shields.io/badge/Apache-Hadoop-yellow?logo=apachehadoop)
-![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)
-![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Random%20Forest-green)
-
----
-
-## Daftar Isi
-
-- [Deskripsi Proyek](#deskripsi-proyek)
-- [Tujuan Penelitian](#tujuan-penelitian)
-- [Teknologi yang Digunakan](#teknologi-yang-digunakan)
-- [Layanan Docker Compose](#layanan-docker-compose)
-- [Struktur Repositori](#struktur-repositori)
-- [Sumber Dataset dan Ketentuan Penilaian](#sumber-dataset-dan-ketentuan-penilaian)
-- [Metodologi dan Implementasi](#metodologi-dan-implementasi)
-- [Instalasi dan Cara Menjalankan](#instalasi-dan-cara-menjalankan)
-- [Bukti Eksekusi](#bukti-eksekusi)
-- [Hasil Eksperimen](#hasil-eksperimen)
-- [Visualisasi](#visualisasi)
-- [Referensi](#referensi)
-
----
+# Klasifikasi Dini Performa Akademik Mahasiswa pada Open University Learning Analytics Dataset (OULAD) Menggunakan Random Forest dan Apache Spark MLlib
 
 ## Deskripsi Proyek
 
-Proyek ini merupakan implementasi **Big Data Analytics** dan **Machine Learning** terdistribusi untuk menganalisis pola interaksi belajar serta memprediksi performa akademik mahasiswa pada **Open University Learning Analytics Dataset (OULAD)**.
+Proyek ini merupakan implementasi **Big Data Analytics** dan **Machine Learning** terdistribusi untuk mengklasifikasikan performa akademik mahasiswa **sejak awal masa perkuliahan** menggunakan **Open University Learning Analytics Dataset (OULAD)**.
 
-Seluruh alur kerja, mulai dari penyimpanan data mentah, pembersihan dan penggabungan multi-tabel, agregasi jutaan baris log aktivitas *Virtual Learning Environment* (VLE), hingga pelatihan dan evaluasi model **Random Forest**, dijalankan menggunakan klaster **Hadoop HDFS** dan **Apache Spark (Spark SQL & Spark MLlib)** yang dikemas menggunakan **Docker Compose**.
+Fokus utama bukan memprediksi nilai akhir, melainkan mendeteksi lebih awal mahasiswa yang berpotensi mengalami kegagalan atau pengunduran diri. Model Random Forest dari Apache Spark MLlib mengklasifikasikan setiap enrollment ke dalam dua kategori:
 
-Proyek ini berfokus pada analisis karakteristik akademik mahasiswa, identifikasi pola aktivitas pembelajaran, serta pembangunan model klasifikasi untuk memprediksi hasil akhir akademik dan mendeteksi mahasiswa yang berisiko mengalami kegagalan atau pengunduran diri.
+- **Success:** `Pass` atau `Distinction`.
+- **At-Risk:** `Fail` atau `Withdrawn`.
 
-## Tujuan Penelitian
+Skenario utama memakai fitur yang hanya diamati sampai **hari ke-60**. Dataset **hari ke-30** dan **hari ke-120** dipakai sebagai pembanding, sedangkan dataset *full course* menjadi batas atas. Pemrosesan berjalan di atas **Hadoop HDFS** dan **Apache Spark** dengan **Spark SQL** untuk analisis agregat serta **Spark MLlib** untuk pelatihan model.
 
-1. Melakukan eksplorasi dan analisis karakteristik data akademik, demografis, serta log interaksi belajar mahasiswa pada OULAD secara terdistribusi.
-2. Mengidentifikasi distribusi kategori hasil akhir (*Distinction*, *Pass*, *Fail*, *Withdrawn*) serta pola aktivitas VLE dan ketepatan pengumpulan asesmen yang memengaruhi kelulusan.
-3. Membangun pipeline klasifikasi terdistribusi menggunakan algoritma **Random Forest** pada **Apache Spark MLlib** yang mengikuti ketentuan penilaian resmi The Open University (UK).
-4. Mengevaluasi kontribusi kelompok fitur (*ablation study*) serta menguji skenario batas waktu (*temporal cutoff*) untuk mencegah *data leakage* pada deteksi dini mahasiswa berisiko.
-5. Menangani ketidakseimbangan kelas menggunakan pembobotan kelas (`weightCol`) serta mengoptimalkan parameter model melalui *hyperparameter tuning* (`TrainValidationSplit`).
-6. Mengukur skalabilitas waktu pemrosesan klaster Spark pada berbagai ukuran data serta menyajikan hasil analisis dan evaluasi melalui visualisasi.
+### Tujuan Penelitian
+
+1. Melakukan eksplorasi dan analisis karakteristik tujuh tabel OULAD secara terdistribusi.
+2. Mengidentifikasi distribusi `final_result` dan label biner At-Risk pada batas hari 30, 60, dan 120.
+3. Membangun dataset klasifikasi dini tanpa kebocoran data pasca-cutoff.
+4. Melatih model Random Forest Spark MLlib pada skenario utama hari ke-60.
+5. Membandingkan kinerja model pada cutoff hari ke-30, ke-60, ke-120, dan *full course*.
+6. Mengevaluasi pengaruh **class weight** terhadap kemampuan model mendeteksi kelas At-Risk.
+7. Melakukan **threshold tuning** untuk memperoleh keseimbangan precision dan recall kelas At-Risk.
+8. Menganalisis dataset model menggunakan **minimal 3 query Spark SQL** (distribusi label, profil modul, dan mahasiswa berisiko).
+9. Mengukur **skalabilitas dan waktu eksekusi** pada data latih yang digandakan `1x`, `5x`, dan `10x`.
+10. Menyimpan hasil prediksi dan ringkasan evaluasi dalam format **JSON/CSV lokal** sebagai pengganti MongoDB sesuai ruang lingkup proyek ini.
+11. Menyajikan hasil eksperimen melalui visualisasi dan menyiapkan artefak tabel untuk penulisan artikel.
 
 ## Teknologi yang Digunakan
 
-| Kategori | Teknologi |
-| :--- | :--- |
-| Bahasa Pemrograman | Python |
-| Distributed Storage | Hadoop HDFS (`hdfs://namenode:9000`) |
-| Distributed Processing | Apache Spark |
-| Data Processing | Spark SQL, DataFrame API |
-| Machine Learning | Spark MLlib (`RandomForestClassifier`) |
-| Containerization | Docker, Docker Compose |
-| Pengolahan Data | NumPy, Pandas |
-| Visualisasi Data | Matplotlib, Seaborn |
+| Teknologi | Kegunaan |
+|---|---|
+| Python | Bahasa pemrograman |
+| Apache Spark 3.5.6 | Distributed Data Processing |
+| Spark MLlib | Machine Learning |
+| Hadoop HDFS 3.2.1 | Distributed Storage |
+| Docker & Docker Compose | Containerization |
+| NumPy | Komputasi numerik |
+| Pandas | Pengolahan dan ekspor data |
+| Matplotlib | Visualisasi hasil eksperimen |
+| Seaborn | Styling grafik |
+| Random Forest | Algoritma klasifikasi |
 
-## Layanan Docker Compose
+MongoDB tidak digunakan. Sesuai keputusan eksperimen, hasil disimpan di HDFS dan diekspor ke folder `outputs/` yang di-mount langsung ke host.
 
-Berikut merupakan layanan yang digunakan dalam klaster beserta alamat Web UI untuk monitoring.
+## Dataset
 
-| Layanan | Peran | Port Web UI |
-| :--- | :--- | :--- |
-| `namenode` | Hadoop HDFS NameNode untuk manajemen metadata dan direktori. | [http://localhost:9870](http://localhost:9870) |
-| `datanode` | Hadoop HDFS DataNode untuk penyimpanan blok data. | [http://localhost:9864](http://localhost:9864) |
-| `spark-master` | Spark Master sebagai koordinator klaster dan penjadwalan *job*. | [http://localhost:8080](http://localhost:8080) |
-| `spark-worker` | Spark Worker sebagai eksekutor pemrosesan terdistribusi. | [http://localhost:8081](http://localhost:8081) |
+Dataset yang digunakan adalah **Open University Learning Analytics Dataset (OULAD)** dari The Open University, United Kingdom.
 
-## Struktur Repositori
+| Dataset | Deskripsi |
+|---|---|
+| `studentInfo.csv` | Data demografis dan `final_result` mahasiswa |
+| `studentRegistration.csv` | Tanggal registrasi dan pengunduran diri |
+| `courses.csv` | Modul, presentasi, dan durasi perkuliahan |
+| `assessments.csv` | Metadata TMA, CMA, dan Exam |
+| `studentAssessment.csv` | Nilai dan tanggal pengumpulan asesmen |
+| `vle.csv` | Metadata materi dan tipe aktivitas VLE |
+| `studentVle.csv` | Log klik harian mahasiswa pada VLE |
+
+Ketujuh file disimpan di direktori `data/raw/` dan diunggah ke `/oulad/raw` di HDFS.
+
+Target klasifikasi:
+
+| Kelas | Label | Anggota `final_result` |
+|---|---|---|
+| Success | 0 | `Pass`, `Distinction` |
+| At-Risk | 1 | `Fail`, `Withdrawn` |
+
+## Struktur Direktori
 
 ```text
-OULAD-Academic-Performance/
+BigData/
 │
-├── config/
-│   └── hadoop/
-│       ├── core-site.xml
-│       └── hdfs-site.xml
-│
-├── data/
-│   └── raw/                            # 7 file CSV mentah OULAD
+├── config/hadoop/
+│   ├── core-site.xml
+│   └── hdfs-site.xml
 │
 ├── outputs/
-│   ├── analysis/                       # Ringkasan hasil evaluasi (CSV)
-│   ├── logs/                           # Log eksekusi setiap spark-submit
-│   ├── screenshots/                    # Bukti HDFS dan Spark UI
-│   └── visualizations/                 # Grafik hasil analisis (PNG 300 DPI)
+│   ├── early/                                      # CSV/JSON hasil E01-E11
+│   │   ├── predictions.json
+│   │   ├── predictions.csv
+│   │   ├── evaluation_summary.json
+│   │   ├── article_data.json                       # data terkonsolidasi untuk artikel
+│   │   ├── article_tables.md                       # tabel siap pakai
+│   │   ├── 01_exploration.json
+│   │   ├── 01_table_summary.csv
+│   │   ├── 02_understanding.json
+│   │   ├── 02_binary_distribution.csv
+│   │   ├── 02_module_summary.csv
+│   │   ├── 02_cutoff_signal.csv
+│   │   ├── 02b_data_quality.csv
+│   │   ├── 02b_correlation.csv
+│   │   ├── 02b_summary.json
+│   │   ├── 03_dataset_manifest.json
+│   │   ├── 03_dataset_summary.csv
+│   │   ├── 04_q1_label_distribution.csv
+│   │   ├── 04_q2_module_profile.csv
+│   │   ├── 04_q3_at_risk_students.csv
+│   │   ├── 05_baseline.json
+│   │   ├── 05_baseline_metrics.csv
+│   │   ├── 05_cutoff_comparison.csv
+│   │   ├── 06_class_weight_comparison.csv
+│   │   ├── 06_weight_choice.json
+│   │   ├── 07_threshold_sweep.csv
+│   │   ├── 07_test_metrics.csv
+│   │   ├── 07_confusion_tuned.csv
+│   │   ├── 07_final_model.json
+│   │   ├── 08_scalability.csv
+│   │   ├── 08_scalability.json
+│   │   ├── 09_module_error.csv
+│   │   └── visualizations/                         # grafik PNG 300 DPI
+│   │       ├── 01_cutoff_tradeoff.png
+│   │       ├── 02_class_weight.png
+│   │       ├── 03_threshold_sweep.png
+│   │       ├── 04_confusion_matrix.png
+│   │       ├── 05_feature_importance.png
+│   │       ├── 06_scalability.png
+│   │       ├── 07_label_by_cutoff.png
+│   │       ├── 08_module_risk.png
+│   │       └── 09_correlation_heatmap.png
+│   ├── logs/                                       # log spark-submit
+│   └── visualizations/
 │
 ├── scripts/
-│   └── run_all.ps1                     # Orkestrasi seluruh pipeline
+│   └── run_early.ps1                               # orkestrasi E01-E11
 │
 ├── src/
-│   ├── oulad_common.py                 # Skema, pembaca HDFS, feature engineering, evaluasi
-│   ├── smoke_test_pipeline.py          # Uji cepat pipeline MLlib
-│   ├── 01_data_exploration.py          # Pembacaan data dan inspeksi skema
-│   ├── 02_data_understanding.py        # Analisis eksploratif dengan Spark SQL
-│   ├── 03_prepare_dataset.py           # Join multi-tabel dan rekayasa fitur
-│   ├── 04_train_random_forest.py       # Pipeline Random Forest Spark MLlib
-│   ├── 05_experiment_scenarios.py      # Eksperimen fitur, temporal cutoff, skalabilitas
-│   ├── 06_hyperparameter_tuning.py     # Class imbalance dan tuning parameter
-│   ├── 07_prediction_analysis.py       # Confusion Matrix, error per modul, feature importance
-│   ├── 08_export_visualization_data.py # Ekspor ringkasan metrik ke CSV lokal
-│   └── 09_visualize_results.py         # Pembuatan grafik visualisasi
+│   ├── oulad_common.py                             # skema, fitur, evaluasi umum
+│   ├── early_common.py                             # split, fingerprint, metrik biner
+│   ├── early_01_explore.py                         # Step 1
+│   ├── early_02_understand.py                      # Step 2
+│   ├── early_02b_eda_local.py                      # Step 2b
+│   ├── early_03_prepare.py                         # Step 3
+│   ├── early_04_spark_sql.py                       # Step 3b
+│   ├── early_05_train.py                           # Step 4
+│   ├── early_06_class_weight.py                    # Step 5
+│   ├── early_07_threshold.py                       # Step 6
+│   ├── early_08_scalability.py                     # Step 6b
+│   ├── early_09_predict_export.py                  # Step 7-8
+│   ├── early_10_visualize.py                       # Step 9
+│   └── early_11_verify.py                          # Step 11
 │
-├── .gitignore
-├── Dockerfile.spark
 ├── docker-compose.yml
-├── README.md
-└── requirements.txt
+├── Dockerfile.spark
+├── requirements.txt
+└── README.md
 ```
 
-## Sumber Dataset dan Ketentuan Penilaian
+> **Catatan mount volume:** folder `outputs/` di-mount ke container `spark-master` sebagai `/app/outputs`. Setiap skrip Spark dapat menulis CSV dan JSON langsung ke host tanpa `docker cp`. Folder `src/` di-mount sebagai `/app/src`, sehingga semua `spark-submit` memakai path `/app/src/...`.
 
-### Sumber Dataset
+## Persyaratan Sistem
 
-Dataset yang digunakan adalah **Open University Learning Analytics Dataset (OULAD)** yang berasal dari The Open University, United Kingdom.
+Sebelum menjalankan proyek, pastikan perangkat sudah memiliki:
 
-| Informasi | Keterangan |
-| :--- | :--- |
-| Sumber Resmi | [UCI Machine Learning Repository — Dataset ID 349](https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset) |
-| Sumber Alternatif | [Open University KMi](https://analyse.kmi.open.ac.uk/open_dataset) |
-| Institusi Asal | The Open University, United Kingdom (UK) |
-| Lisensi | Creative Commons Attribution 4.0 International (CC BY 4.0) |
-| Jumlah Enrollment | 32.593 |
-| Jumlah Mahasiswa Unik | 28.785 |
-| Jumlah Modul | 7 modul (`AAA`–`GGG`) |
-| Jumlah Presentasi | 22 presentasi (`B` = Februari, `J` = Oktober) |
-| Log Aktivitas VLE | 10.655.280 baris |
-
-### Komponen Dataset
-
-Dataset OULAD terdiri dari tujuh file CSV utama yang disimpan pada direktori `data/raw/`.
-
-| Nama File | Deskripsi | Jumlah Baris |
-| :--- | :--- | :---: |
-| `studentInfo.csv` | Data demografis mahasiswa dan status akhir (`final_result`). | 32.593 |
-| `studentRegistration.csv` | Tanggal registrasi dan pengunduran diri (`date_unregistration`). | 32.593 |
-| `assessments.csv` | Metadata penilaian (`TMA`, `CMA`, `Exam`), tenggat (`date`), dan bobot (`weight`). | 206 |
-| `studentAssessment.csv` | Nilai asesmen mahasiswa (0–100) dan tanggal pengumpulan. | 173.912 |
-| `courses.csv` | Daftar modul, presentasi, dan durasi perkuliahan (hari). | 22 |
-| `vle.csv` | Daftar materi pembelajaran dan tipe aktivitas VLE. | 6.364 |
-| `studentVle.csv` | Log klik harian mahasiswa (`sum_click`) pada setiap materi VLE. | 10.655.280 (~432,8 MB) |
-
-### Aturan Penilaian dan Target Klasifikasi
-
-Komponen penilaian pada dataset meliputi:
-
-- **Tutor Marked Assessment (TMA)**
-- **Computer Marked Assessment (CMA)**
-- **Exam**
-
-Ketentuan kelulusan tugas:
-
-- Skor `>= 40` dinyatakan lulus (*Pass*).
-- Skor `< 40` dinyatakan gagal (*Fail*).
-
-Target klasifikasi dibagi menjadi dua skenario.
-
-**1. Klasifikasi Multi-Kelas**
-
-Menggunakan empat kategori hasil akhir mahasiswa:
-
-| Kategori | Distribusi |
-| :--- | :---: |
-| `Pass` | 37,9% |
-| `Withdrawn` | 31,2% |
-| `Fail` | 21,6% |
-| `Distinction` | 9,3% |
-
-**2. Klasifikasi Biner**
-
-Mengelompokkan hasil akhir mahasiswa menjadi dua kategori:
-
-| Kategori | Label | Komposisi |
-| :--- | :---: | :---: |
-| Success | 0 | 47,2% |
-| At-Risk | 1 | 52,8% |
-
-Keterangan:
-
-- **Success:** `Pass` + `Distinction`.
-- **At-Risk:** `Fail` + `Withdrawn`.
-
-## Metodologi dan Implementasi
-
-Seluruh proses eksperimen dibagi menjadi beberapa tahapan, mulai dari eksplorasi data hingga evaluasi dan visualisasi hasil.
-
-### 1. Data Exploration
-
-Membaca tujuh file CSV dari HDFS, memeriksa skema, serta melakukan inspeksi kualitas data.
-
-### 2. Data Understanding
-
-Melakukan analisis eksploratif menggunakan Spark SQL, meliputi:
-
-- Distribusi `final_result` berdasarkan modul.
-- Rata-rata klik berdasarkan tipe aktivitas VLE (`quiz`, `oucontent`, dan `forumng`).
-- Tingkat kelulusan berdasarkan `num_of_prev_attempts`.
-- Analisis berdasarkan `imd_band`.
-
-### 3. Preprocessing dan Feature Engineering
-
-Menggabungkan tujuh tabel OULAD menjadi dataset tingkat *enrollment* dan menyimpannya dalam format **Parquet** ke `/oulad/processed/`.
-
-Fitur yang dibangun meliputi:
-
-- **Aktivitas VLE:** `total_clicks`, `active_days`, `clicks_quiz`, `clicks_oucontent`, dan `clicks_forumng`.
-- **Metrik asesmen:** `avg_tma_score`, `avg_cma_score`, `weighted_score`, `assessment_pass_rate` (>= 40), `failed_assessment_count`, dan `late_submission_ratio`.
-- **Atribut demografis:** karakteristik demografis mahasiswa.
-
-Kolom `date_unregistration` dan `exam_score` dikecualikan untuk mencegah *data leakage*. Hal ini mempertimbangkan bahwa nilai ujian hanya tersedia pada dua modul dan tidak tersedia untuk mahasiswa `Withdrawn`.
-
-Skrip juga mendukung parameter `--cutoff_day` untuk simulasi deteksi dini berdasarkan batas waktu pengamatan.
-
-### 4. Model Training — Random Forest
-
-Data dibagi menggunakan rasio **80:20** berdasarkan hash `id_student` dengan `seed=42`, sehingga tidak ada mahasiswa yang muncul pada data latih dan data uji sekaligus.
-
-Tahapan preprocessing model:
-
-1. `Imputer` untuk menangani nilai kosong menggunakan median.
-2. `StringIndexer` dengan `handleInvalid="keep"` untuk mengonversi fitur kategorikal menjadi indeks numerik.
-3. `VectorAssembler` untuk menggabungkan fitur menjadi vektor.
-4. `RandomForestClassifier` untuk pelatihan model.
-
-Konfigurasi model baseline:
-
-| Parameter | Nilai |
-| :--- | :--- |
-| Jumlah Pohon (`numTrees`) | 100 |
-| Kedalaman Maksimum (`maxDepth`) | 10 |
-| Jumlah Bin Maksimum (`maxBins`) | 32 |
-| Random Seed | 42 |
-
-`StringIndexer` digunakan tanpa `OneHotEncoder` karena pohon keputusan dapat memisahkan nilai indeks kategorikal dan jumlah kategori setiap fitur (maksimum 13 untuk `region`) masih berada di bawah `maxBins`.
-
-### 5. Experiment Scenarios
-
-Menjalankan tiga jenis pengujian terstruktur.
-
-**A. Ablation Study**
-
-Membandingkan kontribusi kelompok fitur terhadap performa model.
-
-| Skenario | Kelompok Fitur |
-| :--- | :--- |
-| S1 | Demografis saja |
-| S2 | Demografis + Asesmen |
-| S3 | Demografis + Asesmen + Log VLE |
-
-**B. Temporal Cutoff**
-
-Membandingkan performa model berdasarkan batas waktu pengamatan:
-
-- Hari ke-60.
-- Hari ke-120.
-- Full Course.
-
-**C. Scalability Testing**
-
-Mengukur waktu pemrosesan dari pembacaan HDFS hingga pelatihan model berdasarkan ukuran data:
-
-- 25% data.
-- 50% data.
-- 100% data.
-
-### 6. Class Imbalance dan Hyperparameter Tuning
-
-Membandingkan model tanpa pembobotan kelas dengan model yang menggunakan `weightCol` untuk meningkatkan kemampuan deteksi kelas minoritas, khususnya `Distinction` (9,3%).
-
-Optimasi parameter dilakukan menggunakan `TrainValidationSplit` dengan parameter:
-
-- `numTrees`
-- `maxDepth`
-- `impurity`
-
-Pemilihan model terbaik didasarkan pada metrik **F1 Score**.
-
-### 7. Prediction Analysis
-
-Melakukan evaluasi model menggunakan beberapa metrik klasifikasi:
-
-- Accuracy
-- Precision
-- Recall
-- Weighted F1-Score
-- F1-Score per kelas
-- Confusion Matrix
-- Error Analysis berdasarkan modul (`code_module`)
-- Feature Importance
-
-### 8. Export Visualization Data
-
-Mengekspor ringkasan metrik dan hasil evaluasi dari HDFS ke CSV lokal untuk kebutuhan visualisasi.
-
-### 9. Visualization
-
-Menghasilkan grafik hasil eksperimen menggunakan Matplotlib dan Seaborn.
-
-## Instalasi dan Cara Menjalankan
-
-### Persyaratan Sistem
-
-Sebelum menjalankan proyek, pastikan perangkat telah memiliki:
-
+- Windows 10/11 atau sistem operasi yang mendukung Docker.
 - Docker Desktop.
 - Docker Compose.
-- Python.
-- PowerShell untuk menjalankan skrip otomatis.
+- Git.
+- Python 3.
+- Koneksi internet untuk instalasi dependency.
 
-### Menjalankan Seluruh Pipeline
+Pastikan Docker Desktop sudah berjalan sebelum menjalankan perintah Docker Compose.
 
-Seluruh tahapan eksperimen dapat dijalankan sekaligus menggunakan perintah berikut melalui PowerShell:
+## Instalasi dan Persiapan
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
-```
-
-Perintah tersebut akan:
-
-1. Menyalakan klaster Docker.
-2. Mengunggah dataset CSV ke HDFS.
-3. Menjalankan tahapan eksplorasi dan pemahaman data (`01`–`02`).
-4. Menjalankan preprocessing dan feature engineering (`03`).
-5. Melatih model Random Forest (`04`).
-6. Menjalankan eksperimen fitur, temporal cutoff, dan skalabilitas (`05`).
-7. Melakukan penanganan class imbalance dan hyperparameter tuning (`06`).
-8. Menjalankan analisis prediksi dan ekspor data visualisasi (`07`–`08`).
-9. Menghasilkan grafik visualisasi (`09`).
-
-Log setiap pekerjaan tersimpan pada direktori `outputs/logs/`.
-
-### Menjalankan Pipeline Secara Manual
-
-Apabila ingin menjalankan setiap tahapan secara terpisah, gunakan perintah berikut.
-
-#### Step 1 — Menjalankan Klaster dan Mengunggah Dataset ke HDFS
+### 1. Clone Repository
 
 ```bash
-docker compose up -d --build
+git clone <URL_REPOSITORY>
+```
 
+Masuk ke direktori proyek:
+
+```bash
+cd BigData
+```
+
+### 2. Instalasi Dependency Python
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Dependency yang digunakan:
+
+```text
+pyspark==3.5.6
+numpy==1.24.4
+pandas==2.0.3
+matplotlib==3.11.2
+seaborn==0.13.0
+```
+
+### 3. Menjalankan Docker Compose
+
+Jalankan seluruh service:
+
+```bash
+docker compose up -d
+```
+
+Periksa status container:
+
+```bash
+docker compose ps
+```
+
+Service yang digunakan:
+
+| Service | Fungsi | Port |
+|---|---|---|
+| namenode | Hadoop NameNode | 9870 |
+| datanode | Hadoop DataNode | 9864 |
+| spark-master | Spark Master | 8080 / 7077 |
+| spark-worker | Spark Worker | 8081 |
+
+Dashboard dapat diakses melalui browser:
+
+- Hadoop NameNode: http://localhost:9870
+- Hadoop DataNode: http://localhost:9864
+- Spark Master: http://localhost:8080
+- Spark Worker: http://localhost:8081
+
+Verifikasi seluruh service:
+
+```bash
+docker compose ps
+```
+
+## Alur Eksperimen
+
+Eksperimen dijalankan bertahap dalam **dua lingkungan** yang berbeda:
+
+| Lingkungan | Tahap | Alasan |
+|---|---|---|
+| **Apache Spark + HDFS (Docker)** | Step 1, 2, 3–3b, 4–8 | Pemrosesan data terdistribusi — inti mata kuliah Big Data |
+| **Lokal (Python + Pandas + Matplotlib)** | Step 2b, 9, 10, 11 | EDA, visualisasi, dan verifikasi artefak |
+
+**Catatan urutan:** Step 1 dan 2 hanya menampilkan hasil ke console (tidak menyimpan file), sehingga **Step 2b tidak bergantung padanya**. EDA membaca langsung dari `data/raw/` — file CSV yang sama dengan yang di-upload ke HDFS — sehingga hasilnya konsisten. Step 2b dapat dijalankan kapan saja, bahkan sebelum Docker dinyalakan.
+
+### Step 1 — Data Exploration
+
+Tahap pertama bertujuat untuk mengeksplorasi tujuh dataset CSV yang digunakan dalam penelitian.
+
+**1. Membuat direktori HDFS**
+
+```bash
 docker compose exec -T namenode hdfs dfs -mkdir -p /oulad/raw /oulad/processed /oulad/results /oulad/models
-
-docker compose exec -T namenode hdfs dfs -put /data/raw/*.csv /oulad/raw/
-
-docker compose exec -T namenode hdfs dfs -ls -h /oulad/raw
-
-docker compose exec -T namenode hdfs fsck /oulad/raw/studentVle.csv -files -blocks
 ```
 
-#### Step 2 — Eksplorasi dan Pemahaman Data (`01` dan `02`)
-
-Membaca dataset dari HDFS, memeriksa skema, dan menjalankan analisis eksploratif menggunakan Spark SQL.
+**2. Upload dataset ke HDFS**
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/01_data_exploration.py
-
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/02_data_understanding.py
+docker compose exec -T namenode hdfs dfs -put -f /data/raw/*.csv /oulad/raw/
 ```
 
-#### Step 3 — Preprocessing dan Feature Engineering (`03`)
-
-Menggabungkan tujuh tabel OULAD, membangun fitur, dan menyimpan dataset dalam format Parquet.
-
-**Full Course:**
+**3. Menjalankan Data Exploration**
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/03_prepare_dataset.py
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_01_explore.py
 ```
 
-**Temporal Cutoff Hari ke-60:**
+Tahap ini menghasilkan informasi mengenai jumlah data, struktur kolom, schema, dan sampel data.
+
+Artefak: `outputs/early/01_exploration.json` dan `outputs/early/01_table_summary.csv`.
+
+### Step 2 — Data Understanding dan Exploratory Data Analysis
+
+Tahap ini melakukan analisis awal mengenai distribusi `final_result`, label biner, ringkasan per modul, serta sinyal asesmen dan VLE pada cutoff 30/60/120.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/03_prepare_dataset.py --cutoff_day 60
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_02_understand.py
 ```
 
-**Temporal Cutoff Hari ke-120:**
+Artefak: `outputs/early/02_understanding.json`, `02_binary_distribution.csv`, `02_module_summary.csv`, dan `02_cutoff_signal.csv`.
+
+### Step 2b — EDA Lokal dan Analisis Korelasi
+
+Tahap ini melengkapi data understanding dengan Exploratory Data Analysis menggunakan **Pandas secara lokal** (tidak membutuhkan Docker/HDFS), membaca langsung dari `data/raw/`.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/03_prepare_dataset.py --cutoff_day 120
+python src\early_02b_eda_local.py
 ```
 
-#### Step 4 — Pelatihan Model Random Forest (`04`)
+Analisis yang dilakukan:
 
-Pelatihan model dapat dijalankan menggunakan dua target klasifikasi.
+1. **Kualitas data** tujuh dataset: ringkasan tabel, missing value, duplikat, dan integritas.
+2. **Analisis korelasi** Pearson setiap fitur terhadap label At-Risk.
+3. **Heatmap korelasi** untuk visualisasi hubungan antar fitur.
 
-**Klasifikasi Biner:**
+> **Mengapa EDA lokal, bukan Spark?** Step 1–2 dan 3–8 berjalan di Spark/HDFS karena memang pemrosesan data terdistribusi. EDA dijalankan secara lokal karena membutuhkan visualisasi grafik yang tidak bisa dihasilkan oleh `spark-submit`. Keduanya membaca **file CSV yang sama** di `data/raw/`, sehingga angka yang dihasilkan identik.
+
+Seluruh hasil disimpan di:
+
+```text
+outputs/early/
+├── 02b_data_quality.csv
+├── 02b_correlation.csv
+├── 02b_summary.json
+└── outputs/visualizations/early/09_correlation_heatmap.png
+```
+
+### Step 3 — Dataset Preparation dan Preprocessing
+
+Tahap ini membangun empat dataset tingkat enrollment dan mengaudit kebocoran data.
+
+| Dataset | Cutoff | Peran |
+|---|---|---|
+| `oulad_features_d30` | 30 | Paling dini |
+| `oulad_features_d60` | 60 | **Skenario utama** |
+| `oulad_features_d120` | 120 | Pembanding |
+| `oulad_features_full` | Tanpa cutoff | Batas atas |
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/04_train_random_forest.py --target binary
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_03_prepare.py --include_full
 ```
 
-**Klasifikasi Multi-Kelas:**
+Split memakai hash `id_student` dengan `seed=42` dan rasio **64:16:20**. Fingerprint train/validation/test disimpan di `outputs/early/03_dataset_manifest.json`.
+
+Kontrol kebocoran: hanya asesmen dengan `date_submitted <= cutoff` dan log VLE dengan `date <= cutoff` yang dipakai. Kolom `exam_score`, `exam_entries`, dan `date_unregistration` tidak digunakan.
+
+Artefak: `03_dataset_manifest.json` dan `03_dataset_summary.csv`.
+
+### Step 3b — Analisis Bisnis dengan Spark SQL
+
+Tahap ini mewajibkan analisis terstruktur menggunakan **Spark SQL (`spark.sql()`)** pada dataset bersih hasil join.
+
+Skrip `early_04_spark_sql.py`:
+
+1. Membaca dataset dari HDFS dan mendaftarkannya sebagai temporary view.
+2. Menjalankan **tiga query terpisah** dengan output tabel terminal yang jelas:
+
+| Query | Analisis |
+|---|---|
+| 1 | Distribusi `final_result` dan label per cutoff. |
+| 2 | Profil risiko per `code_module` dan `code_presentation` pada d60. |
+| 3 | 25 mahasiswa At-Risk dengan skor asesmen dan klik terendah pada d60. |
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/04_train_random_forest.py --target multiclass
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_04_spark_sql.py
 ```
 
-#### Step 5 — Eksperimen Fitur, Temporal Cutoff, dan Skalabilitas (`05`)
+Karena folder `outputs/` di-mount ke container Spark, hasil langsung tersedia di folder proyek:
 
-Menjalankan seluruh skenario eksperimen yang mencakup *ablation study*, temporal cutoff, dan pengujian skalabilitas.
+```text
+outputs/early/
+├── 04_q1_label_distribution.csv
+├── 04_q2_module_profile.csv
+└── 04_q3_at_risk_students.csv
+```
+
+### Step 4 — Training Random Forest
+
+> **SPLIT KONSTAN (berlaku untuk Step 4, 5, 6, dan 6b):**
+> `64% Train : 16% Validation : 20% Test` dengan `seed = 42`.
+> Seluruh skenario (Baseline, Class Weight, Threshold Optimal) dievaluasi pada **data uji 20% yang sama persis**, sehingga seluruh tabel metrik dapat dibandingkan langsung (*apple-to-apple*).
+> Sebagai bukti, setiap skrip mencetak baris `TEST FINGERPRINT | rows=... | checksum=...` yang **harus identik** antar skrip.
+
+Tahap ini membangun model Random Forest menggunakan Spark MLlib.
+
+Pipeline MLlib: `StringIndexer` → `Imputer(median)` → `VectorAssembler` → `RandomForestClassifier`.
+
+| Konfigurasi | Nilai |
+|---|---|
+| `numTrees` | 100 |
+| `maxDepth` | 10 |
+| `maxBins` | 32 |
+| `seed` | 42 |
+| Label | `label_at_risk` |
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/05_experiment_scenarios.py
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_05_train.py
 ```
 
-#### Step 6 — Class Imbalance dan Hyperparameter Tuning (`06`)
+Skrip ini melatih baseline d60 sekaligus mengulang konfigurasi yang sama pada d30/d120/full.
 
-**Membandingkan Model Tanpa Bobot dan dengan `weightCol` pada Target Biner:**
+Artefak: `05_baseline.json`, `05_baseline_metrics.csv`, `05_cutoff_comparison.csv`.
+
+### Step 5 — Perbandingan Class Weight
+
+Tahap ini membandingkan performa Random Forest tanpa Class Weight dan dengan `weightCol`.
+
+Tujuannya adalah mengetahui pengaruh pembobotan kelas terhadap kemampuan model dalam mendeteksi enrollment At-Risk.
+
+Metrik evaluasi:
+
+- Accuracy.
+- Precision kelas At-Risk.
+- Recall kelas At-Risk.
+- F1-score kelas At-Risk.
+- AUC.
+
+Pemilihan berdasarkan **At-Risk F1 pada data validasi**, bukan data uji.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/06_hyperparameter_tuning.py --target binary --mode compare
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_06_class_weight.py
 ```
 
-**Grid Tuning dan Penyimpanan Model Terbaik pada Target Empat Kelas:**
+Output tambahan:
+
+```text
+outputs/early/06_class_weight_comparison.csv
+outputs/early/06_weight_choice.json
+```
+
+### Step 6 — Threshold Tuning
+
+Tahap ini mencari nilai threshold yang lebih sesuai untuk meningkatkan performa deteksi performa akademik risiko.
+
+Memindai ambang probabilitas `0,10` sampai `0,90` dengan langkah `0,05` pada data validasi. Ambang dengan F1 At-Risk tertinggi diterapkan pada model akhir yang dilatih ulang atas data latih + validasi.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/06_hyperparameter_tuning.py --target multiclass --mode both
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_07_threshold.py
 ```
 
-Proses grid tuning membutuhkan waktu sekitar 20 menit.
+Output tambahan:
 
-Jika grid tuning sudah pernah dijalankan dan hanya ingin melatih ulang model final menggunakan parameter yang diketahui, gunakan:
+```text
+outputs/early/07_threshold_sweep.csv
+outputs/early/07_test_metrics.csv
+outputs/early/07_confusion_tuned.csv
+outputs/early/07_final_model.json
+```
+
+### Step 6b — Benchmark Skalabilitas dan Waktu Eksekusi
+
+Tahap ini mengukur **skalabilitas** dan **waktu komputasi Spark** menggunakan `time.time()` pada tiga tahap:
+
+| Tahap | Yang diukur |
+|---|---|
+| Stage 1 | Pembacaan dataset dari HDFS (`read`) |
+| Stage 2 | Waktu latih `model.fit()` untuk data latih **1x, 5x, dan 10x** (penggandaan menggunakan `.union()`) |
+| Stage 3 | Waktu transform/inferensi pada data uji |
+
+Data latih di-`persist()` terlebih dahulu agar perbandingan 1x/5x/10x mencerminkan skala komputasi, bukan pembacaan ulang disk. Eksperimen dijalankan pada mode klaster `spark://spark-master:7077`.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/06_hyperparameter_tuning.py --target multiclass --mode final --num_trees 100 --max_depth 15 --impurity gini
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_08_scalability.py
 ```
 
-#### Step 7 — Analisis Prediksi (`07`)
+Tabel perbandingan tersimpan di:
 
-Mengevaluasi hasil prediksi menggunakan metrik klasifikasi, Confusion Matrix, analisis kesalahan per modul, dan Feature Importance.
+```text
+outputs/early/08_scalability.csv
+outputs/early/08_scalability.json
+```
+
+### Step 7 — Prediction Analysis + Ekspor JSON
+
+Tahap ini menganalisis hasil prediksi model menggunakan empat kategori:
+
+- True Positive (TP).
+- True Negative (TN).
+- False Positive (FP).
+- False Negative (FN).
+
+Analisis juga mencakup probabilitas At-Risk dan kesalahan prediksi per modul.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/07_prediction_analysis.py
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_09_predict_export.py
 ```
 
-#### Step 8 — Ekspor Data Visualisasi (`08`)
+Tahap ini juga mengekspor hasil prediksi data uji ke **format JSON**:
 
-Mengekspor ringkasan hasil analisis dari HDFS ke CSV lokal.
+| Lokasi | Format | Perintah verifikasi |
+|---|---|---|
+| Lokal `outputs/early/predictions.json` | JSON array | `dir outputs\early` |
+| Lokal `outputs/early/predictions.csv` | CSV | `dir outputs\early` |
+
+Kolom yang diekspor: `code_module`, `code_presentation`, `id_student`, `final_result`, `actual`, `predicted`, `label`, `prediction`, `at_risk_probability`.
+
+Seluruh prediksi data uji: **6.509 baris**.
+
+Selain itu, tahap ini menyusun `evaluation_summary.json` yang memuat konfigurasi split, fingerprint, metrik baseline, class weight, threshold tuning, dan skalabilitas.
+
+### Step 8 — Export Data Visualisasi + Evaluation Summary
+
+`early_09_predict_export.py` juga menyusun `outputs/early/evaluation_summary.json` yang memuat:
+
+- Konfigurasi split dan fingerprint data uji (bukti seluruh skenario memakai test set yang sama).
+- Metrik lengkap seluruh skenario: baseline, class weight, threshold tuning, dan skalabilitas.
 
 ```bash
-docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 1g --executor-memory 1g /app/src/08_export_visualization_data.py
+type outputs\early\evaluation_summary.json
 ```
 
-#### Step 9 — Generate Visualization (`09`)
+### Step 9 — Visualisasi Hasil Eksperimen
 
-Menghasilkan grafik visualisasi berdasarkan data hasil eksperimen.
+Tahap terakhir menghasilkan grafik menggunakan Matplotlib dan Seaborn.
 
 ```bash
-python src/09_visualize_results.py
+python src\early_10_visualize.py
 ```
 
-### Konfigurasi Infrastruktur
+Grafik yang dihasilkan:
 
-Konfigurasi lingkungan pengujian menggunakan spesifikasi dan pengaturan berikut:
+| File | Visualisasi |
+|---|---|
+| `01_cutoff_tradeoff.png` | Akurasi dan F1 per cutoff d30/d60/d120/full |
+| `02_class_weight.png` | Efek `weightCol` pada deteksi At-Risk |
+| `03_threshold_sweep.png` | Sweep threshold 0,10 sampai 0,90 |
+| `04_confusion_matrix.png` | Confusion matrix model akhir |
+| `05_feature_importance.png` | Kepentingan fitur Random Forest |
+| `06_scalability.png` | Waktu latih 1x/5x/10x |
+| `07_label_by_cutoff.png` | Proporsi label per cutoff |
+| `08_module_risk.png` | Profil risiko per modul |
+| `09_correlation_heatmap.png` | Heatmap korelasi fitur (dari EDA lokal) |
 
-- `Dockerfile.spark` menambahkan NumPy dan Pandas ke image `apache/spark:3.5.6` karena PySpark MLlib membutuhkannya.
-- Klaster dikonfigurasi untuk mesin dengan RAM 8 GB dan alokasi Docker sebesar 4 GB.
-- Setiap job menggunakan `--driver-memory 1g` dan `--executor-memory 1g`.
-- Konfigurasi `spark.sql.shuffle.partitions=8`.
+Seluruh grafik tersimpan di:
 
-## Bukti Eksekusi
+```text
+outputs/visualizations/early/
+```
 
-Bukti implementasi dan pengujian infrastruktur tersedia pada direktori `outputs/screenshots/` dan `outputs/logs/`.
+### Step 10 — Penyimpanan Artefak Lokal (Pengganti MongoDB)
 
-| Bukti | Berkas |
-| :--- | :--- |
-| NameNode UI (kapasitas dan kesehatan HDFS) | `outputs/screenshots/hdfs_namenode.png` |
-| HDFS Explorer (isi `/oulad/raw`) | `outputs/screenshots/hdfs_browse_raw.png` |
-| Spark Master UI (aplikasi selesai) | `outputs/screenshots/spark_master.png` |
-| Spark Worker UI (2 core, 1.536 MB) | `outputs/screenshots/spark_worker.png` |
-| Log perintah `ls`, `fsck`, `du`, dan daftar dataset/model | `outputs/logs/hdfs_evidence.txt` |
+Referensi struktur eksperimen memakai MongoDB. Sesuai ruang lingkup proyek ini, Step 10 disesuaikan menjadi ekspor artefak lokal:
 
-Ringkasan hasil pemeriksaan HDFS berdasarkan `hdfs_evidence.txt`:
+```text
+outputs/early/
+├── predictions.json          seluruh prediksi data uji
+├── evaluation_summary.json   konfigurasi + metrik seluruh skenario
+├── article_data.json         data terstruktur untuk artikel
+└── article_tables.md         tabel siap pakai
+```
 
-- Tujuh file CSV tersimpan di `/oulad/raw`, termasuk `studentVle.csv` berukuran 432,8 MB.
-- Pemeriksaan `fsck` melaporkan status **HEALTHY** dengan empat blok dan satu DataNode.
-- Tiga dataset fitur Parquet berhasil dibuat:
-  - `oulad_features_full`
-  - `oulad_features_d60`
-  - `oulad_features_d120`
-- Tiga subsampel untuk pengujian skalabilitas berhasil dibuat.
-- Tiga model berhasil disimpan di `/oulad/models`.
+Seluruh berkas berada di folder yang di-mount ke host, sehingga dapat langsung dibaca untuk penulisan artikel.
+
+### Step 11 — Verifikasi Pembacaan Artefak
+
+```bash
+python src\early_11_verify.py
+```
+
+Skrip memeriksa keberadaan dan isi seluruh JSON/CSV serta delapan grafik utama.
 
 ## Hasil Eksperimen
 
-Seluruh hasil berikut diperoleh dari eksekusi pada klaster Docker (4 kontainer) dengan data uji sebanyak 6.526 *enrollment* (20%) yang tidak beririsan `id_student` dengan data latih sebanyak 26.067 *enrollment*.
+Berdasarkan eksperimen yang telah dilakukan, dataset memiliki karakteristik sebagai berikut:
 
-### 1. Ringkasan Evaluasi Model
+| Informasi | Jumlah |
+|---|---:|
+| Total enrollment valid | 32.593 |
+| Enrollment Success | 15.385 |
+| Enrollment At-Risk | 17.208 |
+| Persentase Success | 47,20% |
+| Persentase At-Risk | 52,80% |
 
-Hasil evaluasi model pada data uji:
+### Hasil EDA dan Analisis Korelasi
 
-| Target | Skenario Model | Accuracy | Weighted Precision | Weighted Recall | Weighted F1 | Macro F1 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| Biner | S1 — Demografis Saja | 0,6273 | 0,6269 | 0,6273 | 0,6271 | 0,6247 |
-| Biner | S2 — Demografis + Asesmen | 0,9231 | 0,9248 | 0,9231 | 0,9232 | 0,9229 |
-| Biner | S3 — Lengkap (+ Log VLE) | **0,9389** | 0,9421 | 0,9389 | 0,9389 | 0,9388 |
-| Biner | S3 — *Early Warning* (hari ke-60) | 0,8080 | 0,8185 | 0,8080 | 0,8079 | 0,8080 |
-| Biner | S3 — *Early Warning* (hari ke-120) | 0,8639 | 0,8707 | 0,8639 | 0,8640 | 0,8639 |
-| 4 Kelas | Baseline (tanpa bobot, depth 10) | **0,7394** | 0,7250 | 0,7394 | 0,7160 | 0,6621 |
-| 4 Kelas | + `weightCol` (depth 10) | 0,7156 | 0,7298 | 0,7156 | 0,7175 | 0,6849 |
-| 4 Kelas | Terbaik (*Weighted + Tuned*, depth 15) | 0,7366 | 0,7285 | 0,7366 | **0,7289** | **0,6913** |
+Berdasarkan `02b_summary.json` dan `02b_correlation.csv`, kualitas data tergolong baik. Beberapa temuan penting:
 
-**Interpretasi:**
+- Fitur korelasi terkuat terhadap At-Risk adalah `avg_assessment_score` (−0,555641), diikuti `assessments_submitted` (−0,424557), dan `active_days` (−0,14625).
+- EDA lokal terhadap sampel 1.000.000 baris VLE.
 
-- Fitur asesmen memberikan peningkatan terbesar, yaitu sekitar 29,6 poin accuracy.
-- Penambahan log aktivitas VLE meningkatkan accuracy sebesar 1,6 poin.
-- Pada hari ke-60, model biner mencapai accuracy 0,8080 untuk kebutuhan deteksi dini.
-- Pembobotan kelas menurunkan accuracy klasifikasi empat kelas dari 0,7394 menjadi 0,7156, tetapi meningkatkan Macro F1 dari 0,6621 menjadi 0,6849.
-- Hyperparameter tuning meningkatkan kembali accuracy menjadi 0,7366 sekaligus mempertahankan Macro F1 sebesar 0,6913.
+### Hasil Training (Step 4)
 
-### 2. Kinerja Per Kelas — Model Terbaik
+Seluruh eksperimen (Step 4, 5, 6, 6b, dan 7) dijalankan pada split konstan **`64:16:20` (`seed=42`)** dengan bukti keterulangan:
 
-Hasil evaluasi model terbaik untuk klasifikasi empat kelas (*Weighted + Tuned*):
+- **`TEST FINGERPRINT`:** `rows=6.509 | checksum=35890145072`
+- **Distribusi split:** Train `20.874` baris, Validation `5.210` baris, Test `6.509` baris
 
-| Kelas | Precision | Recall | F1-Score | Support |
-| :--- | :---: | :---: | :---: | :---: |
-| Distinction | 0,5922 | 0,6782 | 0,6323 | 606 |
-| Fail | 0,6047 | 0,4418 | 0,5106 | 1.444 |
-| Pass | 0,8033 | 0,8503 | 0,8261 | 2.411 |
-| Withdrawn | 0,7676 | 0,8271 | 0,7963 | 2.065 |
+Hasil evaluasi model Random Forest baseline d60 pada data testing:
 
-Kelas `Fail` tetap menjadi kategori dengan performa deteksi terendah.
+| Metrik | Hasil |
+|---|---:|
+| Accuracy | `0,8115` |
+| Weighted Precision | `0,8210` |
+| Weighted Recall | `0,8115` |
+| Weighted F1-score | `0,8115` |
+| AUC | `0,8939` |
+| At-Risk Precision | `0,8786` |
+| At-Risk Recall | `0,7547` |
+| At-Risk F1-score | `0,8120` |
 
-Dari 1.444 mahasiswa dengan hasil aktual `Fail`:
+### Hasil Perbandingan Cutoff
 
-- 516 mahasiswa diprediksi sebagai `Withdrawn`.
-- 287 mahasiswa diprediksi sebagai `Pass`.
+Perbandingan model pada cutoff d30, d60, d120, dan full pada data uji yang sama (`64:16:20`, `seed=42`):
 
-Kasus `Fail` dan `Withdrawn` memiliki sinyal yang serupa, terutama pada penurunan aktivitas pembelajaran dan tugas yang tidak diselesaikan, sehingga batas klasifikasi keduanya relatif tipis.
+| Cutoff | Accuracy | AUC | At-Risk Recall | At-Risk F1 |
+|---|---:|---:|---:|---:|
+| d30 | `0,7589` | `0,8459` | `0,7125` | `0,7612` |
+| d60 | `0,8115` | `0,8939` | `0,7547` | `0,8120` |
+| d120 | `0,8720` | `0,9413` | `0,8345` | `0,8755` |
+| Full | `0,9405` | `0,9848` | `0,9097` | `0,9429` |
 
-### 3. Kesalahan Prediksi per Modul
+### Hasil Perbandingan Class Weight (Step 5)
 
-| Modul | Jumlah Data Uji | Accuracy (%) | Error (%) |
-| :--- | :---: | :---: | :---: |
-| AAA | 137 | 83,94 | 16,06 |
-| BBB | 1.569 | 73,87 | 26,13 |
-| CCC | 858 | 76,34 | 23,66 |
-| DDD | 1.259 | 73,39 | 26,61 |
-| EEE | 576 | 69,97 | 30,03 |
-| FFF | 1.584 | 75,63 | 24,37 |
-| GGG | 543 | 65,01 | 34,99 |
+Perbandingan model tanpa Class Weight (Baseline) dan dengan `weightCol` pada data uji yang sama:
 
-Modul `GGG` memiliki tingkat kesalahan prediksi tertinggi.
+| Metrik | Tanpa Bobot | Berbobot |
+|---|---:|---:|
+| Validation At-Risk F1 | `0,7991` | `0,7932` |
+| Test Accuracy | `0,8115` | `0,8109` |
+| Test At-Risk Recall | `0,7547` | `0,7385` |
+| Test At-Risk F1 | `0,8120` | `0,8081` |
 
-GGG juga merupakan satu-satunya modul yang bobot TMA/CMA-nya nol dan memiliki populasi yang lebih kecil (11,52% *Withdrawn*), sehingga pola kelasnya paling berbeda dari modul lainnya.
+**Interpretasi:** Model tanpa bobot dipilih karena F1 At-Risk pada data validasi lebih tinggi (0,7991 vs 0,7932).
 
-### 4. Fitur Paling Berpengaruh (Feature Importance)
+### Hasil Evaluasi Threshold Tuning
 
-Sepuluh fitur dengan kontribusi tertinggi terhadap model:
+Pemindaian *threshold* dari `0,10` hingga `0,90` pada data validasi menghasilkan ambang terbaik **`0,45`** (Validation F1 At-Risk `0,8041`).
 
-| Peringkat | Fitur | Importance |
-| :---: | :--- | :---: |
-| 1 | `recency_days` | 0,0920 |
-| 2 | `weighted_score` | 0,0768 |
-| 3 | `assessment_completion` | 0,0706 |
-| 4 | `avg_assessment_score` | 0,0693 |
-| 5 | `activity_span` | 0,0614 |
-| 6 | `last_activity_day` | 0,0604 |
-| 7 | `assessments_submitted` | 0,0400 |
-| 8 | `avg_tma_score` | 0,0388 |
-| 9 | `region` | 0,0274 |
-| 10 | `active_days` | 0,0262 |
+Hasil pengujian pada data testing:
 
-Sembilan dari sepuluh fitur teratas berasal dari kelompok asesmen dan VLE. Fitur demografis pertama yang muncul adalah `region` pada peringkat kesembilan, sedangkan `imd_band` berada pada peringkat kedua belas.
+| Konfigurasi | Threshold | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Default | `0,50` | `0,8126` | `0,8827` | `0,7524` | `0,8124` |
+| Tuned | `0,45` | `0,8107` | `0,8511` | `0,7866` | `0,8176` |
 
-### 5. Uji Skalabilitas Waktu Pemrosesan
+Confusion Matrix (`threshold = 0,45`):
 
-Pengujian skalabilitas dilakukan menggunakan tiga proporsi data.
+| Aktual / Prediksi | Success | At-Risk |
+|---|---:|---:|
+| Success | 2.516 | 483 |
+| At-Risk | 749 | 2.761 |
 
-| Proporsi Data | Jumlah Baris Log VLE | ETL & Agregasi (detik) | Training RF (detik) | Total Waktu (detik) | Accuracy |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| 25% | 2.693.460 | 27,58 | 29,23 | 56,81 | 0,9398 |
-| 50% | 5.362.769 | 30,78 | 31,32 | 62,10 | 0,9412 |
-| 100% | 10.655.280 | 37,34 | 69,33 | 106,67 | 0,9379 |
+Threshold 0,45 menaikkan recall At-Risk dari 75,24% menjadi 78,66% dengan penurunan akurasi 0,19 poin persentase.
 
-**Analisis:**
+### Hasil Analisis Spark SQL (Step 3b)
 
-- Waktu ETL hanya meningkat sekitar 35% ketika volume log bertambah empat kali lipat.
-- Waktu pelatihan meningkat sekitar 2,4 kali.
-- Accuracy relatif stabil pada ketiga ukuran data, yaitu 0,9379–0,9412.
+Output tiga query `spark.sql()` dari `early_04_spark_sql.py`:
 
-Hasil tersebut menunjukkan bahwa proses ETL mampu menangani peningkatan volume data dengan pertumbuhan waktu pemrosesan yang relatif terkendali pada konfigurasi pengujian.
+**Query 1 — Distribusi label per cutoff**
 
-## Visualisasi
+| final_result | label_at_risk | Jumlah |
+|---|---|---|
+| Distinction | 0 | 3.024 |
+| Pass | 0 | 12.361 |
+| Fail | 1 | 7.052 |
+| Withdrawn | 1 | 10.156 |
 
-Seluruh grafik hasil eksperimen disimpan pada direktori `outputs/visualizations/`.
+→ Success: 15.385 (47,20%), At-Risk: 17.208 (52,80%)
 
-| Berkas | Deskripsi |
-| :--- | :--- |
-| `01_class_distribution.png` | Distribusi empat kategori hasil akhir mahasiswa. |
-| `02_result_by_module.png` | Komposisi hasil akhir berdasarkan modul. |
-| `03_vle_activity.png` | Total klik berdasarkan tipe aktivitas VLE (skala log). |
-| `04_ablation_metrics.png` | Perbandingan performa S1, S2, dan S3. |
-| `05_temporal_cutoff.png` | Pengaruh temporal cutoff hari ke-60, ke-120, dan Full Course. |
-| `06_scalability.png` | Waktu ETL dan pelatihan berdasarkan ukuran data. |
-| `07_confusion_matrix.png` | Confusion Matrix model terbaik. |
-| `08_feature_importance.png` | Lima belas fitur dengan importance tertinggi. |
-| `09_module_error.png` | Tingkat kesalahan prediksi per modul. |
-| `10_class_metrics.png` | Precision, Recall, dan F1-Score per kelas. |
-| `11_imbalance_comparison.png` | Efek penggunaan `weightCol`. |
-| `12_registration.png` | Success rate berdasarkan waktu registrasi. |
+**Query 2 — Profil modul (20 kombinasi teratas)**
 
-## Referensi
+| code_module | code_presentation | enrollments | at_risk_rate |
+|---|---|---|---|
+| CCC | 2014B | 1.936 | 65,75% |
+| DDD | 2014B | 1.228 | 60,99% |
+| DDD | 2013B | 1.303 | 60,86% |
+| ... | ... | ... | ... |
 
-1. Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). *Open University Learning Analytics dataset.* Scientific Data, 4(1), 170171. [https://doi.org/10.1038/sdata.2017.171](https://doi.org/10.1038/sdata.2017.171)
+Rincian lengkap: `04_q2_module_profile.csv`.
 
-2. Balabied, S. A. A., & Eid, H. F. (2023). *Utilizing random forest algorithm for early detection of academic underperformance in open learning environments.* PeerJ Computer Science (PMC10703007).
+**Query 3 — Mahasiswa berisiko**
 
-3. Laksono, T. A., & Andriyani, W. (2025). *Perbandingan Apache Airflow dan Apache Spark dalam Proses ETL untuk Memprediksi DropOut dan Keberhasilan Akademik Mahasiswa.* Jurnal Informatika dan Rekayasa Perangkat Lunak, 7(2), 244–250.
+25 mahasiswa At-Risk dengan completion 0, tanpa skor asesmen, dan 0 klik pada cutoff.
 
-4. Frontiers in Education. (2026). *Early warning of academic risk from the first four weeks of online learning activity and assessment performance: a leakage-controlled, demographic-data-minimizing study on the OULAD benchmark.* [https://doi.org/10.3389/feduc.2026.1917092](https://doi.org/10.3389/feduc.2026.1917092)
+Rincian lengkap: `04_q3_at_risk_students.csv`.
 
-5. MDPI Data. (2026). *Explainable Early Warnings for Dropout in Distance Education Through Longitudinal Assessment Trajectories: Evidence from the Open University Learning Analytics Dataset.* [https://www.mdpi.com/2306-5729/11/11/281](https://www.mdpi.com/2306-5729/11/11/281)
+### Hasil Benchmark Skalabilitas (Step 6b)
 
-6. Apache Spark Documentation. *MLlib PySpark API: RandomForestClassifier.* [https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.classification.RandomForestClassifier.html](https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.classification.RandomForestClassifier.html)
+Sumber angka: `outputs/early/08_scalability.csv`.
 
-7. Apache Hadoop Documentation. *HDFS Architecture Guide.*
+| scale_multiplier | train_rows | train_seconds | Accuracy | At-Risk F1 |
+|---|---:|---:|---:|---:|
+| 1x | 20.874 | 50,16 | `0,8115` | `0,8120` |
+| 5x | 104.370 | 105,36 | `0,8126` | `0,8129` |
+| 10x | 208.740 | 160,38 | `0,8116` | `0,8121` |
 
----
+Skalanya mendekati linear: 10x data hanya membutuhkan sekitar 3,2x waktu, dengan F1 At-Risk yang tetap stabil (0,8120–0,8129).
 
-**Big Data Analytics & Machine Learning Project**
+## Penyimpanan Hasil
+
+### 1. Hadoop HDFS (storage terdistribusi)
+
+```text
+/oulad/
+├── raw/
+├── processed/
+│   ├── oulad_features_d30/
+│   ├── oulad_features_d60/
+│   ├── oulad_features_d120/
+│   └── oulad_features_full/
+├── models/
+│   ├── early_rf_d60/
+│   ├── early_rf_d60_weighted/
+│   └── early_rf_d60_final/
+└── results/
+    └── early_prediction_sample/
+```
+
+### 2. Folder lokal `outputs/` (di-mount ke container)
+
+```text
+outputs/
+├── early/
+│   ├── predictions.json
+│   ├── predictions.csv
+│   ├── evaluation_summary.json
+│   ├── article_data.json
+│   ├── article_tables.md
+│   ├── 01_exploration.json
+│   ├── 01_table_summary.csv
+│   ├── 02_understanding.json
+│   ├── 02_binary_distribution.csv
+│   ├── 02_module_summary.csv
+│   ├── 02_cutoff_signal.csv
+│   ├── 02b_data_quality.csv
+│   ├── 02b_correlation.csv
+│   ├── 02b_summary.json
+│   ├── 03_dataset_manifest.json
+│   ├── 03_dataset_summary.csv
+│   ├── 04_q1_label_distribution.csv
+│   ├── 04_q2_module_profile.csv
+│   ├── 04_q3_at_risk_students.csv
+│   ├── 05_baseline.json
+│   ├── 05_cutoff_comparison.csv
+│   ├── 06_class_weight_comparison.csv
+│   ├── 06_weight_choice.json
+│   ├── 07_threshold_sweep.csv
+│   ├── 07_final_model.json
+│   ├── 08_scalability.csv
+│   ├── 09_module_error.csv
+│   └── visualizations/
+│       ├── 01_cutoff_tradeoff.png
+│       ├── 02_class_weight.png
+│       ├── 03_threshold_sweep.png
+│       ├── 04_confusion_matrix.png
+│       ├── 05_feature_importance.png
+│       ├── 06_scalability.png
+│       ├── 07_label_by_cutoff.png
+│       ├── 08_module_risk.png
+│       └── 09_correlation_heatmap.png
+├── logs/
+└── visualizations/
+```
+
+### 3. Artefak Lokal (Pengganti MongoDB)
+
+```text
+outputs/early/
+├── predictions.json          seluruh prediksi data uji (6.509 baris)
+├── evaluation_summary.json   konfigurasi + metrik seluruh skenario
+├── article_data.json         data terstruktur untuk artikel
+└── article_tables.md         tabel siap pakai
+```
+
+## Catatan Penting
+
+1. Jalankan setiap tahap secara berurutan agar data yang dibutuhkan tersedia.
+2. Pastikan seluruh container Docker berjalan sebelum menjalankan Spark Submit.
+3. Dataset mentah tersedia di `data/raw/`.
+4. `early_03_prepare.py` harus dijalankan sebelum Step 3b dan Step 4.
+5. Step 2b, 9, 10, dan 11 berjalan lokal tanpa Docker.
+6. Seluruh split memakai `seed=42` dan fingerprint dapat diverifikasi ulang dari `03_dataset_manifest.json`.
+7. Threshold dipilih pada data validasi; data uji hanya dipakai untuk evaluasi akhir.
+8. File di `outputs/` dapat di-ignore Git. Gunakan `git add -f` bila ingin menyimpan artefak sebagai bukti eksperimen.
+9. Jika terjadi `permission denied` saat menulis ke `/app/outputs`, jalankan spark-submit dengan `docker compose exec -u root ...`.
+
+## Lisensi dan Sumber Dataset
+
+Dataset OULAD bersifat **CC BY 4.0** dan berasal dari The Open University, United Kingdom.
+
+- [UCI Machine Learning Repository — Dataset ID 349](https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset)
+- [Open University KMi](https://analyse.kmi.open.ac.uk/open_dataset)
