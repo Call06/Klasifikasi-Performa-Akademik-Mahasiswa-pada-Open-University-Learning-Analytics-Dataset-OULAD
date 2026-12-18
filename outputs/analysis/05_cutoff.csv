@@ -1,4 +1,0 @@
-accuracy,macro_f1,macro_precision,macro_recall,n,scenario,weighted_f1,weighted_precision,weighted_recall
-0.9389,0.9388,0.9391,0.9416,6526.0,Full_Course,0.9389,0.9421,0.9389
-0.8639,0.8639,0.8666,0.8678,6526.0,Hari_120,0.864,0.8707,0.8639
-0.808,0.808,0.8136,0.813,6526.0,Hari_60,0.8079,0.8185,0.808
