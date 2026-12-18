@@ -2,16 +2,16 @@
 
 ## Deskripsi Proyek
 
-Proyek ini merupakan implementasi **Big Data Analytics** dan **Machine Learning** terdistribusi untuk mengklasifikasikan performa akademik mahasiswa **sejak awal masa perkuliahan** menggunakan **Open University Learning Analytics Dataset (OULAD)**.
+Proyek ini merupakan implementasi **Big Data Analytics** dan **Machine Learning** terdistribusi untuk mengklasifikasikan performa akademik mahasiswa menggunakan **Open University Learning Analytics Dataset (OULAD)**.
 
 Fokus utama bukan memprediksi nilai akhir, melainkan mendeteksi lebih awal mahasiswa yang berpotensi mengalami kegagalan atau pengunduran diri. Model Random Forest dari Apache Spark MLlib mengklasifikasikan setiap enrollment ke dalam dua kategori:
 
 - **Success:** `Pass` atau `Distinction`.
 - **At-Risk:** `Fail` atau `Withdrawn`.
 
-Skenario utama memakai fitur yang hanya diamati sampai **hari ke-60**. Dataset **hari ke-30** dan **hari ke-120** dipakai sebagai pembanding, sedangkan dataset *full course* menjadi batas atas. Pemrosesan berjalan di atas **Hadoop HDFS** dan **Apache Spark** dengan **Spark SQL** untuk analisis agregat serta **Spark MLlib** untuk pelatihan model.
+Skenario utama menggunakan fitur yang tersedia hingga **hari ke-60**. Dataset **hari ke-30** dan **hari ke-120** dipakai sebagai pembanding, sedangkan dataset *full course* menjadi batas atas. Pemrosesan berjalan di atas **Hadoop HDFS** dan **Apache Spark** dengan **Spark SQL** untuk analisis agregat serta **Spark MLlib** untuk pelatihan model.
 
-### Tujuan Penelitian
+### Tujuan dan Ruang Lingkup
 
 1. Melakukan eksplorasi dan analisis karakteristik tujuh tabel OULAD secara terdistribusi.
 2. Mengidentifikasi distribusi `final_result` dan label biner At-Risk pada batas hari 30, 60, dan 120.
@@ -22,8 +22,8 @@ Skenario utama memakai fitur yang hanya diamati sampai **hari ke-60**. Dataset *
 7. Melakukan **threshold tuning** untuk memperoleh keseimbangan precision dan recall kelas At-Risk.
 8. Menganalisis dataset model menggunakan **minimal 3 query Spark SQL** (distribusi label, profil modul, dan mahasiswa berisiko).
 9. Mengukur **skalabilitas dan waktu eksekusi** pada data latih yang digandakan `1x`, `5x`, dan `10x`.
-10. Menyimpan hasil prediksi dan ringkasan evaluasi dalam format **JSON/CSV lokal** sebagai pengganti MongoDB sesuai ruang lingkup proyek ini.
-11. Menyajikan hasil eksperimen melalui visualisasi dan menyiapkan artefak tabel untuk penulisan artikel.
+10. Menyimpan hasil prediksi dan ringkasan evaluasi dalam format **JSON/CSV lokal** dalam format JSON dan CSV pada direktori `outputs/`.
+11. Menyajikan hasil analisis melalui visualisasi serta menyediakan ringkasan dan artefak data terstruktur.
 
 ## Teknologi yang Digunakan
 
@@ -40,7 +40,7 @@ Skenario utama memakai fitur yang hanya diamati sampai **hari ke-60**. Dataset *
 | Seaborn | Styling grafik |
 | Random Forest | Algoritma klasifikasi |
 
-MongoDB tidak digunakan. Sesuai keputusan eksperimen, hasil disimpan di HDFS dan diekspor ke folder `outputs/` yang di-mount langsung ke host.
+Penyimpanan hasil memanfaatkan Hadoop HDFS. Berkas keluaran juga diekspor ke direktori `outputs/` yang di-mount langsung ke host.
 
 ## Dataset
 
@@ -74,12 +74,14 @@ BigData/
 │   ├── core-site.xml
 │   └── hdfs-site.xml
 │
+├── data/raw/                                       # 7 CSV mentah OULAD
+│
 ├── outputs/
 │   ├── early/                                      # CSV/JSON hasil E01-E11
 │   │   ├── predictions.json
 │   │   ├── predictions.csv
 │   │   ├── evaluation_summary.json
-│   │   ├── article_data.json                       # data terkonsolidasi untuk artikel
+│   │   ├── article_data.json                       # ringkasan data terstruktur
 │   │   ├── article_tables.md                       # tabel siap pakai
 │   │   ├── 01_exploration.json
 │   │   ├── 01_table_summary.csv
@@ -126,18 +128,18 @@ BigData/
 ├── src/
 │   ├── oulad_common.py                             # skema, fitur, evaluasi umum
 │   ├── early_common.py                             # split, fingerprint, metrik biner
-│   ├── early_01_explore.py                         # Step 1
-│   ├── early_02_understand.py                      # Step 2
-│   ├── early_02b_eda_local.py                      # Step 2b
-│   ├── early_03_prepare.py                         # Step 3
-│   ├── early_04_spark_sql.py                       # Step 3b
-│   ├── early_05_train.py                           # Step 4
-│   ├── early_06_class_weight.py                    # Step 5
-│   ├── early_07_threshold.py                       # Step 6
-│   ├── early_08_scalability.py                     # Step 6b
-│   ├── early_09_predict_export.py                  # Step 7-8
-│   ├── early_10_visualize.py                       # Step 9
-│   └── early_11_verify.py                          # Step 11
+│   ├── early_01_explore.py                         # Tahap 1
+│   ├── early_02_understand.py                      # Tahap 2
+│   ├── early_02b_eda_local.py                      # Tahap 2b
+│   ├── early_03_prepare.py                         # Tahap 3
+│   ├── early_04_spark_sql.py                       # Tahap 3b
+│   ├── early_05_train.py                           # Tahap 4
+│   ├── early_06_class_weight.py                    # Tahap 5
+│   ├── early_07_threshold.py                       # Tahap 6
+│   ├── early_08_scalability.py                     # Tahap 6b
+│   ├── early_09_predict_export.py                  # Tahap 7-8
+│   ├── early_10_visualize.py                       # Tahap 9
+│   └── early_11_verify.py                          # Tahap 11
 │
 ├── docker-compose.yml
 ├── Dockerfile.spark
@@ -145,9 +147,9 @@ BigData/
 └── README.md
 ```
 
-> **Catatan mount volume:** folder `outputs/` di-mount ke container `spark-master` sebagai `/app/outputs`. Setiap skrip Spark dapat menulis CSV dan JSON langsung ke host tanpa `docker cp`. Folder `src/` di-mount sebagai `/app/src`, sehingga semua `spark-submit` memakai path `/app/src/...`.
+> **Konfigurasi volume:** folder `outputs/` di-mount ke container `spark-master` sebagai `/app/outputs`. Setiap skrip Spark dapat menulis CSV dan JSON langsung ke host tanpa `docker cp`. Folder `src/` di-mount sebagai `/app/src`, sehingga semua `spark-submit` memakai path `/app/src/...`.
 
-## Persyaratan Sistem
+## Kebutuhan Sistem
 
 Sebelum menjalankan proyek, pastikan perangkat sudah memiliki:
 
@@ -160,7 +162,7 @@ Sebelum menjalankan proyek, pastikan perangkat sudah memiliki:
 
 Pastikan Docker Desktop sudah berjalan sebelum menjalankan perintah Docker Compose.
 
-## Instalasi dan Persiapan
+## Instalasi dan Konfigurasi
 
 ### 1. Clone Repository
 
@@ -226,20 +228,20 @@ Verifikasi seluruh service:
 docker compose ps
 ```
 
-## Alur Eksperimen
+## Alur Pemrosesan dan Analisis
 
 Eksperimen dijalankan bertahap dalam **dua lingkungan** yang berbeda:
 
 | Lingkungan | Tahap | Alasan |
 |---|---|---|
-| **Apache Spark + HDFS (Docker)** | Step 1, 2, 3–3b, 4–8 | Pemrosesan data terdistribusi — inti mata kuliah Big Data |
-| **Lokal (Python + Pandas + Matplotlib)** | Step 2b, 9, 10, 11 | EDA, visualisasi, dan verifikasi artefak |
+| **Apache Spark + HDFS (Docker)** | Tahap 1–8 (kecuali EDA lokal) | Pemrosesan data terdistribusi |
+| **Lokal (Python + Pandas + Matplotlib)** | EDA, visualisasi, dan verifikasi artefak |
 
-**Catatan urutan:** Step 1 dan 2 hanya menampilkan hasil ke console (tidak menyimpan file), sehingga **Step 2b tidak bergantung padanya**. EDA membaca langsung dari `data/raw/` — file CSV yang sama dengan yang di-upload ke HDFS — sehingga hasilnya konsisten. Step 2b dapat dijalankan kapan saja, bahkan sebelum Docker dinyalakan.
+**Urutan pelaksanaan:** Tahap 1 dan 2 hanya menampilkan hasil ke console (tidak menyimpan file), sehingga **Tahap 2b tidak bergantung padanya**. EDA membaca langsung dari `data/raw/` — file CSV yang sama dengan yang di-upload ke HDFS — sehingga hasilnya konsisten. Tahap 2b dapat dijalankan kapan saja, bahkan sebelum Docker dinyalakan.
 
-### Step 1 — Data Exploration
+### Tahap 1 — Data Exploration
 
-Tahap pertama bertujuat untuk mengeksplorasi tujuh dataset CSV yang digunakan dalam penelitian.
+Tahap ini mengeksplorasi tujuh dataset CSV untuk memahami struktur, karakteristik, dan cakupan data.
 
 **1. Membuat direktori HDFS**
 
@@ -261,9 +263,9 @@ docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark:/
 
 Tahap ini menghasilkan informasi mengenai jumlah data, struktur kolom, schema, dan sampel data.
 
-Artefak: `outputs/early/01_exploration.json` dan `outputs/early/01_table_summary.csv`.
+Berkas keluaran: `outputs/early/01_exploration.json` dan `outputs/early/01_table_summary.csv`.
 
-### Step 2 — Data Understanding dan Exploratory Data Analysis
+### Tahap 2 — Data Understanding dan Exploratory Data Analysis
 
 Tahap ini melakukan analisis awal mengenai distribusi `final_result`, label biner, ringkasan per modul, serta sinyal asesmen dan VLE pada cutoff 30/60/120.
 
@@ -271,9 +273,9 @@ Tahap ini melakukan analisis awal mengenai distribusi `final_result`, label bine
 docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_02_understand.py
 ```
 
-Artefak: `outputs/early/02_understanding.json`, `02_binary_distribution.csv`, `02_module_summary.csv`, dan `02_cutoff_signal.csv`.
+Berkas keluaran: `outputs/early/02_understanding.json`, `02_binary_distribution.csv`, `02_module_summary.csv`, dan `02_cutoff_signal.csv`.
 
-### Step 2b — EDA Lokal dan Analisis Korelasi
+### Tahap 2b — EDA Lokal dan Analisis Korelasi
 
 Tahap ini melengkapi data understanding dengan Exploratory Data Analysis menggunakan **Pandas secara lokal** (tidak membutuhkan Docker/HDFS), membaca langsung dari `data/raw/`.
 
@@ -287,9 +289,9 @@ Analisis yang dilakukan:
 2. **Analisis korelasi** Pearson setiap fitur terhadap label At-Risk.
 3. **Heatmap korelasi** untuk visualisasi hubungan antar fitur.
 
-> **Mengapa EDA lokal, bukan Spark?** Step 1–2 dan 3–8 berjalan di Spark/HDFS karena memang pemrosesan data terdistribusi. EDA dijalankan secara lokal karena membutuhkan visualisasi grafik yang tidak bisa dihasilkan oleh `spark-submit`. Keduanya membaca **file CSV yang sama** di `data/raw/`, sehingga angka yang dihasilkan identik.
+> **Mengapa EDA lokal, bukan Spark?** Tahap 1–2 dan 3–8 berjalan di Spark/HDFS karena memang pemrosesan data terdistribusi. EDA dijalankan secara lokal karena membutuhkan visualisasi grafik yang tidak bisa dihasilkan oleh `spark-submit`. Keduanya membaca **file CSV yang sama** di `data/raw/`, sehingga angka yang dihasilkan identik.
 
-Seluruh hasil disimpan di:
+Seluruh keluaran disimpan di:
 
 ```text
 outputs/early/
@@ -299,7 +301,7 @@ outputs/early/
 └── outputs/visualizations/early/09_correlation_heatmap.png
 ```
 
-### Step 3 — Dataset Preparation dan Preprocessing
+### Tahap 3 — Dataset Preparation dan Preprocessing
 
 Tahap ini membangun empat dataset tingkat enrollment dan mengaudit kebocoran data.
 
@@ -318,11 +320,11 @@ Split memakai hash `id_student` dengan `seed=42` dan rasio **64:16:20**. Fingerp
 
 Kontrol kebocoran: hanya asesmen dengan `date_submitted <= cutoff` dan log VLE dengan `date <= cutoff` yang dipakai. Kolom `exam_score`, `exam_entries`, dan `date_unregistration` tidak digunakan.
 
-Artefak: `03_dataset_manifest.json` dan `03_dataset_summary.csv`.
+Berkas keluaran: `03_dataset_manifest.json` dan `03_dataset_summary.csv`.
 
-### Step 3b — Analisis Bisnis dengan Spark SQL
+### Tahap 3b — Analisis Bisnis dengan Spark SQL
 
-Tahap ini mewajibkan analisis terstruktur menggunakan **Spark SQL (`spark.sql()`)** pada dataset bersih hasil join.
+Tahap ini menerapkan analisis terstruktur menggunakan **Spark SQL (`spark.sql()`)** pada dataset hasil penggabungan dan pembersihan.
 
 Skrip `early_04_spark_sql.py`:
 
@@ -348,14 +350,14 @@ outputs/early/
 └── 04_q3_at_risk_students.csv
 ```
 
-### Step 4 — Training Random Forest
+### Tahap 4 — Training Random Forest
 
-> **SPLIT KONSTAN (berlaku untuk Step 4, 5, 6, dan 6b):**
+> **Pembagian data (berlaku untuk Tahap 4, 5, 6, dan 6b):**
 > `64% Train : 16% Validation : 20% Test` dengan `seed = 42`.
 > Seluruh skenario (Baseline, Class Weight, Threshold Optimal) dievaluasi pada **data uji 20% yang sama persis**, sehingga seluruh tabel metrik dapat dibandingkan langsung (*apple-to-apple*).
 > Sebagai bukti, setiap skrip mencetak baris `TEST FINGERPRINT | rows=... | checksum=...` yang **harus identik** antar skrip.
 
-Tahap ini membangun model Random Forest menggunakan Spark MLlib.
+Tahap ini melatih model Random Forest menggunakan Spark MLlib.
 
 Pipeline MLlib: `StringIndexer` → `Imputer(median)` → `VectorAssembler` → `RandomForestClassifier`.
 
@@ -373,9 +375,9 @@ docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark:/
 
 Skrip ini melatih baseline d60 sekaligus mengulang konfigurasi yang sama pada d30/d120/full.
 
-Artefak: `05_baseline.json`, `05_baseline_metrics.csv`, `05_cutoff_comparison.csv`.
+Berkas keluaran: `05_baseline.json`, `05_baseline_metrics.csv`, `05_cutoff_comparison.csv`.
 
-### Step 5 — Perbandingan Class Weight
+### Tahap 5 — Perbandingan Class Weight
 
 Tahap ini membandingkan performa Random Forest tanpa Class Weight dan dengan `weightCol`.
 
@@ -395,14 +397,14 @@ Pemilihan berdasarkan **At-Risk F1 pada data validasi**, bukan data uji.
 docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_06_class_weight.py
 ```
 
-Output tambahan:
+Berkas keluaran:
 
 ```text
 outputs/early/06_class_weight_comparison.csv
 outputs/early/06_weight_choice.json
 ```
 
-### Step 6 — Threshold Tuning
+### Tahap 6 — Threshold Tuning
 
 Tahap ini mencari nilai threshold yang lebih sesuai untuk meningkatkan performa deteksi performa akademik risiko.
 
@@ -412,7 +414,7 @@ Memindai ambang probabilitas `0,10` sampai `0,90` dengan langkah `0,05` pada dat
 docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_07_threshold.py
 ```
 
-Output tambahan:
+Berkas keluaran:
 
 ```text
 outputs/early/07_threshold_sweep.csv
@@ -421,7 +423,7 @@ outputs/early/07_confusion_tuned.csv
 outputs/early/07_final_model.json
 ```
 
-### Step 6b — Benchmark Skalabilitas dan Waktu Eksekusi
+### Tahap 6b — Benchmark Skalabilitas dan Waktu Eksekusi
 
 Tahap ini mengukur **skalabilitas** dan **waktu komputasi Spark** menggunakan `time.time()` pada tiga tahap:
 
@@ -444,7 +446,7 @@ outputs/early/08_scalability.csv
 outputs/early/08_scalability.json
 ```
 
-### Step 7 — Prediction Analysis + Ekspor JSON
+### Tahap 7 — Prediction Analysis + Ekspor JSON
 
 Tahap ini menganalisis hasil prediksi model menggunakan empat kategori:
 
@@ -472,7 +474,7 @@ Seluruh prediksi data uji: **6.509 baris**.
 
 Selain itu, tahap ini menyusun `evaluation_summary.json` yang memuat konfigurasi split, fingerprint, metrik baseline, class weight, threshold tuning, dan skalabilitas.
 
-### Step 8 — Export Data Visualisasi + Evaluation Summary
+### Tahap 8 — Export Data Visualisasi + Evaluation Summary
 
 `early_09_predict_export.py` juga menyusun `outputs/early/evaluation_summary.json` yang memuat:
 
@@ -483,9 +485,9 @@ Selain itu, tahap ini menyusun `evaluation_summary.json` yang memuat konfigurasi
 type outputs\early\evaluation_summary.json
 ```
 
-### Step 9 — Visualisasi Hasil Eksperimen
+### Tahap 9 — Visualisasi Hasil Eksperimen
 
-Tahap terakhir menghasilkan grafik menggunakan Matplotlib dan Seaborn.
+Tahap ini menghasilkan visualisasi menggunakan Matplotlib dan Seaborn.
 
 ```bash
 python src\early_10_visualize.py
@@ -511,29 +513,29 @@ Seluruh grafik tersimpan di:
 outputs/visualizations/early/
 ```
 
-### Step 10 — Penyimpanan Artefak Lokal (Pengganti MongoDB)
+### Tahap 10 — Penyimpanan Artefak Lokal
 
-Referensi struktur eksperimen memakai MongoDB. Sesuai ruang lingkup proyek ini, Step 10 disesuaikan menjadi ekspor artefak lokal:
+Hasil analisis disimpan sebagai artefak lokal dalam format JSON dan CSV:
 
 ```text
 outputs/early/
 ├── predictions.json          seluruh prediksi data uji
 ├── evaluation_summary.json   konfigurasi + metrik seluruh skenario
-├── article_data.json         data terstruktur untuk artikel
+├── article_data.json         ringkasan data terstruktur
 └── article_tables.md         tabel siap pakai
 ```
 
-Seluruh berkas berada di folder yang di-mount ke host, sehingga dapat langsung dibaca untuk penulisan artikel.
+Seluruh berkas tersimpan pada direktori yang di-mount ke host dan dapat diakses untuk analisis lanjutan.
 
-### Step 11 — Verifikasi Pembacaan Artefak
+### Tahap 11 — Verifikasi Pembacaan Artefak
 
 ```bash
 python src\early_11_verify.py
 ```
 
-Skrip memeriksa keberadaan dan isi seluruh JSON/CSV serta delapan grafik utama.
+Skrip memverifikasi keberadaan dan isi berkas JSON/CSV serta grafik hasil analisis.
 
-## Hasil Eksperimen
+## Hasil Analisis
 
 Berdasarkan eksperimen yang telah dilakukan, dataset memiliki karakteristik sebagai berikut:
 
@@ -552,9 +554,9 @@ Berdasarkan `02b_summary.json` dan `02b_correlation.csv`, kualitas data tergolon
 - Fitur korelasi terkuat terhadap At-Risk adalah `avg_assessment_score` (−0,555641), diikuti `assessments_submitted` (−0,424557), dan `active_days` (−0,14625).
 - EDA lokal terhadap sampel 1.000.000 baris VLE.
 
-### Hasil Training (Step 4)
+### Hasil Training (Tahap 4)
 
-Seluruh eksperimen (Step 4, 5, 6, 6b, dan 7) dijalankan pada split konstan **`64:16:20` (`seed=42`)** dengan bukti keterulangan:
+Seluruh evaluasi model (Tahap 4, 5, 6, 6b, dan 7) menggunakan pembagian data yang konsisten **`64:16:20` (`seed=42`)** dengan bukti keterulangan:
 
 - **`TEST FINGERPRINT`:** `rows=6.509 | checksum=35890145072`
 - **Distribusi split:** Train `20.874` baris, Validation `5.210` baris, Test `6.509` baris
@@ -583,7 +585,7 @@ Perbandingan model pada cutoff d30, d60, d120, dan full pada data uji yang sama 
 | d120 | `0,8720` | `0,9413` | `0,8345` | `0,8755` |
 | Full | `0,9405` | `0,9848` | `0,9097` | `0,9429` |
 
-### Hasil Perbandingan Class Weight (Step 5)
+### Hasil Perbandingan Class Weight (Tahap 5)
 
 Perbandingan model tanpa Class Weight (Baseline) dan dengan `weightCol` pada data uji yang sama:
 
@@ -616,9 +618,9 @@ Confusion Matrix (`threshold = 0,45`):
 
 Threshold 0,45 menaikkan recall At-Risk dari 75,24% menjadi 78,66% dengan penurunan akurasi 0,19 poin persentase.
 
-### Hasil Analisis Spark SQL (Step 3b)
+### Hasil Analisis Spark SQL (Tahap 3b)
 
-Output tiga query `spark.sql()` dari `early_04_spark_sql.py`:
+Hasil tiga query `spark.sql()` dari `early_04_spark_sql.py`:
 
 **Query 1 — Distribusi label per cutoff**
 
@@ -648,7 +650,7 @@ Rincian lengkap: `04_q2_module_profile.csv`.
 
 Rincian lengkap: `04_q3_at_risk_students.csv`.
 
-### Hasil Benchmark Skalabilitas (Step 6b)
+### Hasil Benchmark Skalabilitas (Tahap 6b)
 
 Sumber angka: `outputs/early/08_scalability.csv`.
 
@@ -660,7 +662,7 @@ Sumber angka: `outputs/early/08_scalability.csv`.
 
 Skalanya mendekati linear: 10x data hanya membutuhkan sekitar 3,2x waktu, dengan F1 At-Risk yang tetap stabil (0,8120–0,8129).
 
-## Penyimpanan Hasil
+## Penyimpanan Data dan Hasil
 
 ### 1. Hadoop HDFS (storage terdistribusi)
 
@@ -726,29 +728,29 @@ outputs/
 └── visualizations/
 ```
 
-### 3. Artefak Lokal (Pengganti MongoDB)
+### 3. Artefak Hasil dalam Format Lokal
 
 ```text
 outputs/early/
 ├── predictions.json          seluruh prediksi data uji (6.509 baris)
 ├── evaluation_summary.json   konfigurasi + metrik seluruh skenario
-├── article_data.json         data terstruktur untuk artikel
+├── article_data.json         ringkasan data terstruktur
 └── article_tables.md         tabel siap pakai
 ```
 
-## Catatan Penting
+## Catatan Operasional
 
 1. Jalankan setiap tahap secara berurutan agar data yang dibutuhkan tersedia.
 2. Pastikan seluruh container Docker berjalan sebelum menjalankan Spark Submit.
 3. Dataset mentah tersedia di `data/raw/`.
-4. `early_03_prepare.py` harus dijalankan sebelum Step 3b dan Step 4.
-5. Step 2b, 9, 10, dan 11 berjalan lokal tanpa Docker.
+4. `early_03_prepare.py` harus dijalankan sebelum Tahap 3b dan Tahap 4.
+5. Tahap 2b, 9, 10, dan 11 berjalan lokal tanpa Docker.
 6. Seluruh split memakai `seed=42` dan fingerprint dapat diverifikasi ulang dari `03_dataset_manifest.json`.
 7. Threshold dipilih pada data validasi; data uji hanya dipakai untuk evaluasi akhir.
 8. File di `outputs/` dapat di-ignore Git. Gunakan `git add -f` bila ingin menyimpan artefak sebagai bukti eksperimen.
 9. Jika terjadi `permission denied` saat menulis ke `/app/outputs`, jalankan spark-submit dengan `docker compose exec -u root ...`.
 
-## Lisensi dan Sumber Dataset
+## Lisensi dan Referensi Dataset
 
 Dataset OULAD bersifat **CC BY 4.0** dan berasal dari The Open University, United Kingdom.
 
