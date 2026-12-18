@@ -1,0 +1,186 @@
+================================================================================
+CARA MENJALANKAN PIPELINE KELASIFIKASI DINI OULAD (E01-E11)
+================================================================================
+File ini berisi petunjuk langkah demi langkah untuk menjalankan pipeline
+klasifikasi dini performa akademik mahasiswa pada OULAD menggunakan
+Random Forest dan Apache Spark MLlib.
+
+Prasyarat:
+----------
+1. Windows 10/11 atau sistem operasi yang mendukung Docker.
+2. Docker Desktop dalam keadaan berjalan.
+3. Docker Compose.
+4. Git.
+5. Python 3 dengan `pandas`, `numpy`, `matplotlib`, dan `seaborn`.
+6. Koneksi internet untuk instalasi dependency pada image Spark.
+
+================================================================================
+LANGKAH 1: CLONE REPOSITORI
+================================================================================
+Jika belum memiliki repositori secara lokal:
+
+git clone <URL_REPOSITORI>
+cd Klasifikasi-Performa-Akademik-Mahasiswa-pada-Open-University-Learning-Analytics-Dataset-OULAD
+
+================================================================================
+LANGKAH 2: INSTALASI DEPENDENSI PYTHON
+================================================================================
+python -m pip install -r requirements.txt
+
+Dependency utama: pyspark==3.5.6, numpy==1.24.4, pandas==2.0.3,
+matplotlib==3.11.2, seaborn==0.13.0.
+
+================================================================================
+LANGKAH 3: MENYALAKAN DOCKER COMPOSE
+================================================================================
+Jalankan seluruh service (namenode, datanode, spark-master, spark-worker):
+
+docker compose up -d
+
+Periksa status container:
+
+docker compose ps
+
+Pastikan 4 service berstatus "Up" (healthy untuk namenode dan datanode).
+
+================================================================================
+LANGKAH 4: BUAT DIREKTORI HDFS DAN UNGGAH DATASET
+================================================================================
+Buat direktori di HDFS:
+
+docker compose exec -T namenode hdfs dfs -mkdir -p /oulad/raw /oulad/processed /oulad/results /oulad/models
+
+Unggah 7 CSV OULAD ke /oulad/raw:
+
+docker compose exec -T namenode hdfs dfs -put -f /data/raw/*.csv /oulad/raw/
+
+Verifikasi file sudah ada:
+
+docker compose exec -T namenode hdfs dfs -ls -h /oulad/raw
+
+Harusnya terlihat 7 file: assessments.csv, courses.csv, studentAssessment.csv,
+studentInfo.csv, studentRegistration.csv, studentVle.csv, vle.csv.
+
+================================================================================
+LANGKAH 5: JALANKAN SELURUH PIPELINE (E01-E11)
+================================================================================
+Pipeline dapat dijalankan sekaligus menggunakan skrip otomatis:
+
+powershell -ExecutionPolicy Bypass -File scripts\run_early.ps1
+
+Skrip akan menjalankan tahap berikut secara berurutan:
+
+  Step 1  - early_01_explore.py       : Data Exploration
+  Step 2  - early_02_understand.py    : Data Understanding
+  Step 2b - early_02b_eda_local.py    : EDA Lokal (Python/Pandas)
+  Step 3  - early_03_prepare.py       : Dataset Preparation (d30/d60/d120/full)
+  Step 3b - early_04_spark_sql.py     : Analisis Bisnis Spark SQL (3 query)
+  Step 4  - early_05_train.py         : Training Random Forest Baseline
+  Step 5  - early_06_class_weight.py  : Perbandingan Class Weight
+  Step 6  - early_07_threshold.py     : Threshold Tuning
+  Step 6b - early_08_scalability.py   : Benchmark Skalabilitas (1x/5x/10x)
+  Step 7  - early_09_predict_export.py: Prediction Analysis + Ekspor JSON
+  Step 9  - early_10_visualize.py     : Visualisasi Hasil (9 grafik PNG)
+  Step 11 - early_11_verify.py        : Verifikasi Artefak Lokal
+
+Log tiap tahap disimpan di outputs/logs/.
+
+================================================================================
+LANGKAH 6: JALANKAN TAHAP SECARA TERPISAH (OPSIONAL)
+================================================================================
+Jika ingin menjalankan satu per satu, gunakan perintah berikut:
+
+Step 1 — Data Exploration:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_01_explore.py
+
+Step 2 — Data Understanding:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_02_understand.py
+
+Step 2b — EDA Lokal:
+  python src\early_02b_eda_local.py
+
+Step 3 — Dataset Preparation:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_03_prepare.py --include_full
+
+Step 3b — Spark SQL:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_04_spark_sql.py
+
+Step 4 — Training Random Forest:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_05_train.py
+
+Step 5 — Class Weight:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_06_class_weight.py
+
+Step 6 — Threshold Tuning:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_07_threshold.py
+
+Step 6b — Skalabilitas:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_08_scalability.py
+
+Step 7 — Prediction Analysis + Ekspor JSON:
+  docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 /app/src/early_09_predict_export.py
+
+Step 9 — Visualisasi:
+  python src\early_10_visualize.py
+
+Step 11 — Verifikasi Artefak:
+  python src\early_11_verify.py
+
+================================================================================
+LANGKAH 7: CEK HASIL DI outputs/
+================================================================================
+Setelah pipeline selesai, periksa folder outputs/early/ untuk artefak:
+
+  predictions.json    - Seluruh prediksi data uji (6.509 baris)
+  predictions.csv     - Versi CSV dari prediksi
+  evaluation_summary.json - Konfigurasi split, fingerprint, metrik semua skenario
+  article_data.json   - Data terkonsolidasi untuk artikel
+  article_tables.md   - Tabel siap pakai untuk artikel
+  01_exploration.json
+  02_understanding.json
+  02b_summary.json
+  03_dataset_manifest.json
+  04_q1_label_distribution.csv
+  04_q2_module_profile.csv
+  04_q3_at_risk_students.csv
+  05_baseline.json
+  05_cutoff_comparison.csv
+  06_class_weight_comparison.csv
+  06_weight_choice.json
+  07_threshold_sweep.csv
+  07_final_model.json
+  08_scalability.csv
+  09_module_error.csv
+
+Grafik disimpan di outputs/visualizations/early/ (9 file PNG 300 DPI):
+  01_cutoff_tradeoff.png
+  02_class_weight.png
+  03_threshold_sweep.png
+  04_confusion_matrix.png
+  05_feature_importance.png
+  06_scalability.png
+  07_label_by_cutoff.png
+  08_module_risk.png
+  09_correlation_heatmap.png
+
+Log disimpan di outputs/logs/.
+
+================================================================================
+CATATAN PENTING
+================================================================================
+1. Jalankan tahap secara berurutan agar dataset Parquet dan model tersedia.
+2. Pastikan seluruh container Docker berjalan sebelum spark-submit.
+3. Dataset mentah tersedia di data/raw/ dan diunggah ke /oulad/raw.
+4. early_03_prepare.py harus dijalankan sebelum Step 3b dan Step 4.
+5. Step 2b, 9, dan 11 berjalan lokal tanpa Docker.
+6. Seluruh split memakai seed=42 dan rasio 64:16:20 (train:validation:test).
+7. Threshold dipilih pada data validasi; data uji hanya dipakai untuk evaluasi akhir.
+8. File di outputs/ dapat di-ignore Git (sudah diatur di .gitignore).
+9. Jika terjadi permission denied saat menulis ke /app/outputs, jalankan:
+   docker compose exec -u root spark-master chmod 777 /app/outputs
+
+================================================================================
+Sumber:
+- Open University Learning Analytics Dataset (OULAD) - CC BY 4.0
+- https://analyse.kmi.open.ac.uk/open_dataset
+================================================================================
